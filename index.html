@@ -407,7 +407,7 @@ function badgeStats(){const ss=[...S.sessions].sort((a,b)=>a.d.localeCompare(b.d
  const g=S.goals,cnt=(o,f)=>Object.entries(o||{}).filter(([k,v])=>f(v,k)).length;
  const hours=musc.map(x=>new Date(x.id).getHours());
  const cur=S.weights.length?S.weights[S.weights.length-1].kg:null,st=S.weights.length?S.weights[0].kg:null;
- return {musc:musc.length,tonnes,pr,best,wkMax,water:cnt(S.water,v=>v*0.25>=g.waterL),sleep:cnt(S.sleep,v=>v>=g.sleep),steps:cnt(S.steps,v=>v>=g.steps),food:cnt(S.meals,v=>v&&v.length>0),progs:S.programs.length,early:hours.some(h=>h<8),late:hours.some(h=>h>=21),wgoal:!!(S.goalKg&&cur!=null&&st!=null&&st!==S.goalKg&&(st>S.goalKg?cur<=S.goalKg:cur>=S.goalKg))}}
+ return {musc:musc.length,tonnes,pr,best,wkMax,water:cnt(S.water,v=>v*0.25>=g.waterL),sleep:cnt(S.sleep,v=>v>=g.sleep),steps:cnt(S.steps,v=>v>=g.steps),food:cnt(S.meals,v=>v&&v.length>0),progs:S.programs.filter(p=>p.ex&&p.ex.length).length,early:hours.some(h=>h<8),late:hours.some(h=>h>=21),wgoal:!!(S.goalKg&&cur!=null&&st!=null&&st!==S.goalKg&&(st>S.goalKg?cur<=S.goalKg:cur>=S.goalKg))}}
 const BADGES=[
  ["prog","📝","Architecte","Crée ta première séance prête",s=>[s.progs,1]],
  ["s1","💪","Premier pas","Termine ta première séance de muscu",s=>[s.musc,1]],
@@ -438,7 +438,7 @@ function renderBadges(){const st=badgeStats(),first=!S.badges;if(first)S.badges=
  rows.sort((a,b)=>b.on-a.on||(b.v/b.goal)-(a.v/a.goal));$("bdgMore").textContent=bAll?"Voir moins":"Voir les "+rows.length+" badges";
  $("bdgGrid").innerHTML=(bAll?rows:rows.slice(0,9)).map(r=>`<button class="bdg ${r.on?"on":""}" data-b="${r.id}" aria-label="${esc(r.n)} : ${r.on?"obtenu":"pas encore obtenu"}"><span class="bi">${r.ic}</span>${esc(r.n)}${r.on?`<small>${esc(fmtD(S.badges[r.id]))}</small>`:r.goal>1?`<span class="pb"><i style="width:${Math.min(100,r.v/r.goal*100)}%"></i></span><small>${nf(Math.min(r.v,r.goal))} / ${nf(r.goal)}</small>`:`<small>À débloquer</small>`}</button>`).join("");
  if(!first&&fresh.length){bQueue.push(...fresh);showBadge()}}
-function showBadge(){if(!$("bdlg").hidden||!bQueue.length)return;const id=bQueue.shift(),b=BADGES.find(x=>x[0]===id);if(!b)return showBadge();
+function showBadge(){if(!$("bdlg").hidden||!bQueue.length)return;if([...document.querySelectorAll(".sheetbg")].some(x=>!x.hidden)||!$("cdlg").hidden){setTimeout(showBadge,800);return}const id=bQueue.shift(),b=BADGES.find(x=>x[0]===id);if(!b)return showBadge();
  $("bwI").textContent=b[1];$("bwT").textContent=b[2];$("bwD").textContent=b[3];$("bwK").textContent=bQueue.length?"Nouveau badge ! (+"+bQueue.length+")":"Nouveau badge !";$("bdlg").hidden=false;$("bwOk").focus();try{beep(880,.12);setTimeout(()=>beep(1320,.2),140)}catch(e){}}
 $("bdgMore").onclick=()=>{bAll=!bAll;renderBadges();if(!bAll)$("bdgLbl").scrollIntoView({behavior:"smooth"})};
 $("bwOk").onclick=()=>{$("bdlg").hidden=true;setTimeout(showBadge,150)};
