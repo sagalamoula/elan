@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f0441f">
+<meta name="theme-color" content="#f5f5f3">
+<script>try{var t=localStorage.getItem("elan-theme");document.documentElement.dataset.theme=t==="dark"?"dark":"light"}catch(e){document.documentElement.dataset.theme="light"}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -18,8 +19,8 @@
    PICTURE: la carte des objectifs du jour en barres, puis l'anneau des calories
    COLOUR and TYPE: blanc franc, encre noire, rouge Élan pour l'action, une teinte par mesure; Manrope
    LAYOUT: une colonne de cartes arrondies sous des titres gris, barre d'onglets fixe en bas */
-:root{color-scheme:light dark;--bg:light-dark(#f5f5f3,#0e0e10);--card:light-dark(#fff,#19191c);--ink:light-dark(#111,#f3f3f3);--mute:light-dark(#86868b,#9a9aa0);--line:light-dark(#e6e6e6,#2b2b2f);--track:light-dark(#ececec,#2b2b30);
---hot:#f0441f;--hot2:light-dark(#ffe8e1,#3d1a12);--sl:#6b5cff;--sl2:light-dark(#efedff,#24204a);--wa:#0b9bc0;--wa2:light-dark(#e3f6fb,#0f2d36);--st:#13a066;--st2:light-dark(#e4f6ed,#0f2e20);--ac:#f59e0b;--ac2:light-dark(#fff3dc,#3a2a0c)}
+:root{color-scheme:light;--bg:light-dark(#f5f5f3,#0e0e10);--card:light-dark(#fff,#19191c);--ink:light-dark(#111,#f3f3f3);--mute:light-dark(#86868b,#9a9aa0);--line:light-dark(#e6e6e6,#2b2b2f);--track:light-dark(#ececec,#2b2b30);
+--hot:#15803d;--hot2:light-dark(#e2f5e7,#133222);--sl:#6b5cff;--sl2:light-dark(#efedff,#24204a);--wa:#0b9bc0;--wa2:light-dark(#e3f6fb,#0f2d36);--st:light-dark(#0f8a80,#2bb3a6);--st2:light-dark(#dff5f2,#0f2e2b);--ac:light-dark(#b88a00,#e3b81a);--ac2:light-dark(#fdf6d4,#3a320c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip;padding-bottom:96px}
@@ -159,7 +160,7 @@ nav a svg{display:block;margin:0 auto 3px;width:25px;height:25px}nav a.on{color:
 .shl small{display:block;color:var(--mute);font-weight:500;font-size:14px}.shl .xico{width:48px;height:48px;border-radius:14px}
 @media(max-width:370px){.sg{grid-template-columns:32px minmax(0,1fr) minmax(0,1fr) 66px 30px;gap:4px}.num{width:32px;height:32px;min-height:32px}}
 @media(prefers-reduced-motion:reduce){.sheet{animation:none}}
-.nhero{margin:calc(-22px - env(safe-area-inset-top)) -16px 0;padding:calc(18px + env(safe-area-inset-top)) 16px 36px;color:#fff;background:linear-gradient(180deg,#ff9a3c 0%,#f0441f 38%,#6b1d12 78%,var(--bg) 100%)}
+.nhero{margin:calc(-22px - env(safe-area-inset-top)) -16px 0;padding:calc(18px + env(safe-area-inset-top)) 16px 36px;color:#fff;background:linear-gradient(180deg,#4fd27e 0%,#16a34a 38%,#0e3b22 78%,var(--bg) 100%)}
 .dnav{display:flex;align-items:center;justify-content:space-between;gap:10px}.dnav b{font-weight:800;font-size:17px;text-align:center}
 .rb.dk{background:rgba(255,255,255,.18);color:#fff}.rb.dk:disabled{opacity:.35}
 .gauge{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.6fr) minmax(0,1fr);align-items:center;margin-top:10px;text-align:center}
@@ -181,7 +182,7 @@ nav a svg{display:block;margin:0 auto 3px;width:25px;height:25px}nav a.on{color:
 .mico{width:60px;height:60px;border-radius:18px;display:grid;place-items:center;flex:none}.mico svg{width:30px;height:30px}
 .items{list-style:none;margin:12px 0 0;padding:0}.items li{display:flex;gap:10px;align-items:center;border-top:1px solid var(--line);padding:8px 0}
 .items .t{flex:1}.items small{display:block;color:var(--mute)}.items .n{font-weight:800;white-space:nowrap}
-.fab{position:fixed;right:max(16px,calc(50vw - 304px));bottom:calc(84px + env(safe-area-inset-bottom));width:64px;height:64px;border-radius:50%;padding:0;display:grid;place-items:center;box-shadow:0 10px 26px rgba(240,68,31,.45);z-index:6}.fab svg{width:30px;height:30px}
+.fab{position:fixed;right:max(16px,calc(50vw - 304px));bottom:calc(84px + env(safe-area-inset-bottom));width:64px;height:64px;border-radius:50%;padding:0;display:grid;place-items:center;box-shadow:0 10px 26px rgba(21,128,61,.45);z-index:6}.fab svg{width:30px;height:30px}
 #repas{padding-bottom:70px}
 .fd{text-align:center;padding:8px 0}.fd h3{font-size:24px;font-weight:800;margin:0}.fd p{color:var(--mute);margin:4px 0 0}
 .qty{display:flex;align-items:center;justify-content:center;gap:18px;margin:20px 0}.qty b{font-size:34px;font-weight:800;min-width:90px;text-align:center;font-variant-numeric:tabular-nums}
@@ -209,12 +210,13 @@ nav a svg{display:block;margin:0 auto 3px;width:25px;height:25px}nav a.on{color:
 .cbox{background:var(--card);border-radius:24px;padding:22px;width:100%;max-width:380px;box-shadow:0 20px 50px rgba(0,0,0,.3)}.cbox h2{margin:0 0 6px}.cbox p{margin:0 0 18px;color:var(--mute)}.cbox button{flex:1 1 120px}.danger2{background:#e5484d}
 textarea{font:13px/1.4 ui-monospace,monospace;resize:vertical}
 .filebtn{display:grid;place-items:center;min-height:46px;border-radius:14px;background:var(--hot2);color:var(--ink);font:700 16px Manrope,sans-serif;cursor:pointer;text-align:center;padding:10px}.filebtn input{display:none}
+.hhead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 @media(max-width:420px){.gp{padding-left:0}.nut .side b{font-size:20px}nav a{font-size:11px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style></head><body>
 <main>
 <section id="jour">
- <p class="date" id="date"></p><h1 id="hello">Bonjour</h1>
+ <div class="hhead"><div><p class="date" id="date"></p><h1 id="hello">Bonjour</h1></div><button class="rb" id="themeBtn" aria-label="Passer en mode sombre"></button></div>
  <button class="plan" id="planBtn"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/></svg>Planifier mes séances</button>
  <p class="lbl">Objectifs du jour</p>
  <div class="card" style="padding-block:4px" id="goals">
@@ -245,6 +247,7 @@ textarea{font:13px/1.4 ui-monospace,monospace;resize:vertical}
   <div class="row trio" style="margin-top:10px"><div><label for="gSleep">Sommeil (h)</label><input id="gSleep" type="number" min="4" max="12" step="0.5"></div><div><label for="gWater">Eau (litres)</label><input id="gWater" type="number" min="0.5" max="6" step="0.25"></div><div><label for="gSteps">Pas</label><input id="gSteps" type="number" min="500" step="500"></div></div>
   <div class="row trio" style="margin-top:10px"><div><label for="gMin">Activité (min)</label><input id="gMin" type="number" min="5" step="5"></div><div><label for="gKcal">Calories (kcal)</label><input id="gKcal" type="number" min="1000" max="6000" step="50"></div></div>
   <p class="note">Répartition des macros : 50 % glucides, 20 % protéines, 30 % lipides. Ce sont des repères généraux, pas un avis médical.</p>
+  <h3 style="margin:22px 0 8px;font-size:18px">Apparence</h3><div class="seg" id="themeSeg" role="group" aria-label="Apparence" style="margin:0"><button data-th="light">Clair</button><button data-th="dark">Sombre</button></div>
   <h3 style="margin:22px 0 4px;font-size:18px">Sauvegarde et transfert</h3><p class="note" style="margin-top:0">Copie tes données pour les garder en lieu sûr ou les passer sur l'application installée.</p>
   <div class="row" style="margin-top:10px"><button class="alt" id="exCopy">Copier mes données</button><button class="alt" id="exFile">Télécharger une sauvegarde</button></div>
   <label for="imTxt" style="margin-top:14px">Coller des données copiées</label><textarea id="imTxt" rows="3" spellcheck="false" placeholder="Colle ici le texte copié depuis l'autre version"></textarea>
@@ -302,7 +305,7 @@ textarea{font:13px/1.4 ui-monospace,monospace;resize:vertical}
  <p class="lbl">Nutrition</p>
  <div class="card"><h2 id="tKcal"></h2><p class="note" style="margin:-6px 0 8px">Calories mangées, la ligne pointillée marque ton objectif.</p><div class="fig"><svg id="cKcal" role="img" aria-label="Calories par jour"></svg></div></div>
  <p class="lbl">Sommeil</p>
- <div class="card"><h2 id="tSleep"></h2><div class="fig"><svg id="cSleep" role="img" aria-label="Heures de sommeil"></svg></div></div>
+ <div class="card"><h2 id="pSleep"></h2><div class="fig"><svg id="cSleep" role="img" aria-label="Heures de sommeil"></svg></div></div>
 </section>
 
 <p class="note" id="sync" style="text-align:center"></p>
@@ -368,6 +371,15 @@ const doImport=txt=>{let o;try{o=JSON.parse(txt)}catch(e){toast("Ce texte n'est 
  askConfirm("Remplacer tes données ?","Les données de cette version seront remplacées par celles de la sauvegarde ("+((d.sessions||[]).length)+" séances, "+((d.programs||[]).length)+" séances prêtes).",()=>{S=norm(JSON.parse(JSON.stringify(d)));S.live=null;save();render();$("imTxt").value="";toast("Données importées")},"Remplacer")};
 $("imBtn").onclick=()=>{const t=$("imTxt").value.trim();if(t)doImport(t);else $("imTxt").focus()};
 $("imFile").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(doImport);e.target.value=""};
+/* apparence */
+const SUN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',MOON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>';
+function setTheme(t,store){const d=t==="dark";document.documentElement.dataset.theme=d?"dark":"light";if(store)try{localStorage.setItem("elan-theme",d?"dark":"light")}catch(e){}
+ const m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?"#0e0e10":"#f5f5f3";
+ $("themeBtn").innerHTML=d?SUN:MOON;$("themeBtn").setAttribute("aria-label",d?"Passer en mode clair":"Passer en mode sombre");
+ document.querySelectorAll("#themeSeg button").forEach(b=>{b.classList.toggle("on",b.dataset.th===(d?"dark":"light"));b.setAttribute("aria-pressed",b.dataset.th===(d?"dark":"light"))})}
+setTheme(document.documentElement.dataset.theme,false);
+$("themeBtn").onclick=()=>setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark",true);
+$("themeSeg").onclick=e=>{const b=e.target.closest("[data-th]");if(b)setTheme(b.dataset.th,true)};
 $("undo").onclick=()=>{if(undoFn){undoFn();save();render()}$("toast").classList.remove("on")};
 /* objectifs du jour */
 $("goals").addEventListener("click",e=>{const b=e.target.closest(".gh");if(!b)return;const p=$(b.getAttribute("aria-controls")),o=b.getAttribute("aria-expanded")==="true";b.setAttribute("aria-expanded",!o);p.hidden=o;if(!o){const i=p.querySelector("input");if(i)i.focus()}});
@@ -572,7 +584,7 @@ function renderProgress(){
  /* sommeil */
  const sl=buckets(ds=>{const v=ds.map(k=>S.sleep[k]).filter(x=>x!=null);return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length*4)/4:0});
  const sd=ks.map(k=>S.sleep[k]).filter(x=>x!=null);
- $("tSleep").textContent=sd.length?"Moyenne : "+fh(sd.reduce((a,b)=>a+b,0)/sd.length)+" par nuit":"Heures de sommeil";
+ $("pSleep").textContent=sd.length?"Moyenne : "+fh(sd.reduce((a,b)=>a+b,0)/sd.length)+" par nuit":"Heures de sommeil";
  chart("cSleep","bar",sl.map(b=>({x:b.x,v:b.v,t:fh(b.v),l:per===90?"Moyenne, semaine du "+fmtD(b.k):fmtD(b.k)})),{c:"var(--sl)",goal:S.goals.sleep,empty:"Note ton sommeil depuis l'accueil pour voir ce graphique"});
 }
 $("kgBtn").onclick=()=>{const kg=+(+$("kgIn").value).toFixed(1),cm=Math.round(+$("cmIn").value);if(cm>=80&&cm<=250)S.height=cm;if(kg>=20&&kg<=400){const k=today();S.weights=S.weights.filter(x=>x.d!==k);S.weights.push({d:k,kg});S.weights.sort((a,b)=>a.d.localeCompare(b.d));$("kgIn").value=""}save();render();toast("Enregistré")};
