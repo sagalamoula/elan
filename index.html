@@ -717,7 +717,9 @@ $("tReset").onclick=reset;["tWork","tRest","tRounds"].forEach(id=>$(id).onchange
 reset();route();render();
 /* application installable : hors connexion */
 $("sync").textContent="Données enregistrées sur ce téléphone. Pense à faire une sauvegarde de temps en temps (Accueil › Mon profil).";
-if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+if("serviceWorker" in navigator){const had=!!navigator.serviceWorker.controller;let rl=false;
+ navigator.serviceWorker.addEventListener("controllerchange",()=>{if(had&&!rl){rl=true;location.reload()}});
+ window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{const up=()=>r.update().catch(()=>{});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")up()})}).catch(()=>{}))}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
 }
 </script>
