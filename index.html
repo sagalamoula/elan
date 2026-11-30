@@ -217,11 +217,6 @@ textarea{font:13px/1.4 ui-monospace,monospace;resize:vertical}
 .mhero{background:linear-gradient(180deg,#dcc4ff 0%,#a173f2 40%,#7046cc 70%,var(--bg) 100%);padding-top:calc(30px + env(safe-area-inset-top));padding-bottom:56px}
 .mhero h1{color:#fff;font-size:clamp(36px,9vw,46px)}.msub{margin:6px 0 0;color:rgba(255,255,255,.92);font-weight:600}
 .hhead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
-.hsync{display:flex;flex-direction:column;align-items:center;gap:4px;margin:-2px 0 4px}
-.hsync #hsBtn{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:999px;min-height:52px}
-.hsync #hsBtn svg{width:22px;height:22px;color:#e5484d}
-.link{background:none;color:var(--mute);font-weight:600;font-size:14px;min-height:40px;text-decoration:underline;padding:4px 8px}
-.steps{padding-left:22px;margin:12px 0}.steps li{margin-bottom:10px;line-height:1.45}.steps code{background:var(--track);border-radius:6px;padding:1px 6px;font-size:14px;overflow-wrap:anywhere}
 @media(max-width:420px){.gp{padding-left:0}.nut .side b{font-size:20px}nav a{font-size:11px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style></head><body>
@@ -240,7 +235,6 @@ textarea{font:13px/1.4 ui-monospace,monospace;resize:vertical}
   <div class="goal"><button class="gh" aria-expanded="false" aria-controls="gp-act"><span class="ico" style="background:var(--ac2);color:var(--ac)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-3 2-4 2-6 1 1 2 2 3 2 0-2-1-4 0-6z"/></svg></span><span class="gm"><span class="gt"><span>Activité</span><span class="gv"><b id="vAct"></b> / <span id="tAct"></span></span></span><span class="bar"><i id="bAct" style="background:var(--ac)"></i></span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg></button>
    <div class="gp" id="gp-act" hidden><p class="note" style="margin:0 0 10px">Les minutes viennent de tes séances de muscu terminées.</p><div class="row"><button onclick="location.hash='muscu'">Aller à Muscu</button></div></div></div>
  </div>
- <div class="hsync"><button id="hsBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg>Importer pas et sommeil depuis Santé</button><button class="link" id="hsHelp">Comment ça marche ?</button></div>
  <p class="lbl">Entraînement</p>
  <div class="card"><div class="fit" id="fit"></div></div>
  <p class="lbl">Nutrition</p>
@@ -337,23 +331,6 @@ textarea{font:13px/1.4 ui-monospace,monospace;resize:vertical}
  <div class="row" style="margin-top:10px"><button class="alt" id="iPaste">Coller</button></div>
  <div id="iPrev" style="margin-top:14px"></div>
  <button id="iAdd" style="width:100%;margin-top:6px" disabled>Ajouter à mes séances</button></div></div>
-<div class="sheetbg" id="hsheet" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="hT"><div class="handle"></div>
- <div class="shh"><div><h2 id="hT">Relier Apple Santé</h2><p class="note">À faire une seule fois, environ 5 minutes, dans l'app Raccourcis de ton iPhone.</p></div><button class="rb" id="hX" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
- <ol class="steps">
-  <li>Ouvre l'app <b>Raccourcis</b>, touche <b>+</b> et nomme le raccourci <b>Élan Santé</b>.</li>
-  <li>Ajoute l'action <b>Rechercher des échantillons de santé</b>. Type : <b>Nombre de pas</b>. Filtre : <b>Date de début</b> est <b>aujourd'hui</b>.</li>
-  <li>Ajoute <b>Calculer des statistiques</b> et choisis <b>Somme</b>.</li>
-  <li>Ajoute à nouveau <b>Rechercher des échantillons de santé</b>. Type : <b>Analyse du sommeil</b>. Filtres : <b>Date de début</b> est dans les <b>1 derniers jours</b>, et <b>Valeur</b> n'est pas <b>Au lit</b> (ajoute aussi : n'est pas <b>Éveillé</b>, si proposé).</li>
-  <li>Ajoute <b>Obtenir les détails des échantillons de santé</b> et choisis <b>Durée</b>.</li>
-  <li>Ajoute <b>Calculer des statistiques</b> et choisis <b>Somme</b>.</li>
-  <li>Ajoute l'action <b>Texte</b> et écris : <code>ELAN pas=</code> puis insère la variable du 1er calcul, puis <code> sommeil=</code> et la variable du 2e calcul.</li>
-  <li>Ajoute <b>Copier dans le presse-papiers</b>. C'est fini.</li>
- </ol>
- <p class="note">Au premier lancement, l'iPhone te demande l'accès à Santé : touche <b>Autoriser</b>. Les noms des actions peuvent varier un peu selon ta version d'iOS.</p>
- <h3 style="margin:18px 0 6px">Chaque jour</h3>
- <ol class="steps"><li>Lance le raccourci <b>Élan Santé</b> (astuce : ajoute-le en widget sur ton écran d'accueil).</li><li>Ouvre Élan et touche <b>Importer pas et sommeil depuis Santé</b>, puis <b>Coller</b> si l'iPhone le demande.</li></ol>
- <label for="hTxt" style="margin-top:14px">Ou colle ici le texte copié par le raccourci</label><textarea id="hTxt" rows="2" spellcheck="false" placeholder="ELAN pas=6234 sommeil=7,5"></textarea>
- <button id="hGo" style="width:100%;margin-top:10px">Importer ce texte</button></div></div>
 <nav id="nav"></nav>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="undo">Annuler</button></div>
 <script>
@@ -386,24 +363,6 @@ $("nav").innerHTML=TABS.map(([id,l,p])=>`<a href="#${id}" data-t="${id}"><svg vi
 const route=()=>{let h=location.hash.slice(1);if(h==="corps")h="progres";const t=TABS.some(x=>x[0]===h)?h:"jour";document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id===t));document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("on",a.dataset.t===t));if(t==="progres")renderProgress();window.scrollTo(0,0)};
 window.addEventListener("hashchange",route);
 $("planBtn").onclick=()=>{location.hash="muscu";ed=null;renderMuscu();setTimeout(()=>$("planCard").scrollIntoView({behavior:"smooth"}),50)};
-/* Apple Santé via Raccourcis */
-function parseHealth(t){t=String(t||"");if(!/ELAN/i.test(t))return null;
- const grab=k=>{const m=t.match(new RegExp(k+"\\s*[=:]\\s*([0-9][0-9\\s\\u00a0\\u202f.,]*)\\s*(h|heures?|min|minutes?|s|sec|secondes?)?","i"));if(!m)return null;
-  let raw=m[1].trim().replace(/[\s\u00a0\u202f]/g,"");if(/^\d{1,3}([.,]\d{3})+$/.test(raw))raw=raw.replace(/[.,]/g,"");raw=raw.replace(",",".");const v=parseFloat(raw);return isFinite(v)?{v,u:(m[2]||"").toLowerCase()}:null};
- const st=grab("pas"),sl=grab("sommeil");const out={};
- if(st)out.steps=Math.max(0,Math.round(st.v));
- if(sl){let h=sl.v;if(sl.u.startsWith("min"))h=h/60;else if(sl.u==="s"||sl.u.startsWith("sec"))h=h/3600;else if(!sl.u.startsWith("h")){if(h>1440)h=h/3600;else if(h>24)h=h/60}
-  if(h>=0&&h<=24)out.sleep=Math.round(h*4)/4}
- return ("steps" in out||"sleep" in out)?out:null}
-function applyHealth(o){const k=today();if("steps" in o)S.steps[k]=o.steps;if("sleep" in o)S.sleep[k]=o.sleep;save();render();
- toast([("steps" in o)?nf(o.steps)+" pas":"",("sleep" in o)?fh(o.sleep)+" de sommeil":""].filter(Boolean).join(" · ")+" importés")}
-const openHS=()=>{$("hsheet").hidden=false;document.body.style.overflow="hidden"};
-const closeHS=()=>{$("hsheet").hidden=true;document.body.style.overflow=""};
-$("hsHelp").onclick=openHS;$("hX").onclick=closeHS;$("hsheet").addEventListener("click",e=>{if(e.target.id==="hsheet")closeHS()});
-$("hGo").onclick=()=>{const o=parseHealth($("hTxt").value);if(!o){toast("Texte non reconnu : il doit contenir ELAN pas=… sommeil=…");return}$("hTxt").value="";closeHS();applyHealth(o)};
-$("hsBtn").onclick=async()=>{let t="";try{t=await navigator.clipboard.readText()}catch(e){openHS();toast("Colle le texte du raccourci dans le champ en bas");return}
- const o=parseHealth(t);if(o)applyHealth(o);else{openHS();toast("Lance d'abord le raccourci « Élan Santé »")}};
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("hsheet").hidden)closeHS()});
 /* toast / undo */
 let undoFn=null,toastT;
 const toast=(m,fn)=>{$("toastMsg").textContent=m;undoFn=fn;$("undo").style.display=fn?"":"none";$("toast").classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>$("toast").classList.remove("on"),5000)};
