@@ -217,6 +217,17 @@ textarea{font:13px/1.4 ui-monospace,monospace;resize:vertical}
 .mhero{background:linear-gradient(180deg,#dcc4ff 0%,#a173f2 40%,#7046cc 70%,var(--bg) 100%);padding-top:calc(30px + env(safe-area-inset-top));padding-bottom:56px}
 .mhero h1{color:#fff;font-size:clamp(36px,9vw,46px)}.msub{margin:6px 0 0;color:rgba(255,255,255,.92);font-weight:600}
 .hhead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}
+.bdg{background:none;color:var(--ink);border-radius:18px;padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-size:13px;font-weight:700;line-height:1.2;min-height:0}
+.bdg .bi{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-size:28px;background:var(--track)}
+.bdg.on .bi{background:radial-gradient(circle at 35% 30%,#fff7c2,#f5c518 55%,#d4a106);box-shadow:0 4px 12px rgba(212,161,6,.35)}
+.bdg:not(.on) .bi{filter:grayscale(1);opacity:.45}
+.bdg small{color:var(--mute);font-weight:600;font-size:12px}
+.bdg .pb{width:70%;height:5px;border-radius:9px;background:var(--track);overflow:hidden}.bdg .pb i{display:block;height:100%;background:var(--hot)}
+.bwin{text-align:center}.bbig{font-size:64px;width:110px;height:110px;margin:0 auto 8px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#fff7c2,#f5c518 55%,#d4a106);box-shadow:0 8px 28px rgba(212,161,6,.45);animation:pop .5s ease}
+.bnew{margin:0 0 4px!important;color:var(--hot)!important;font-weight:800}
+@keyframes pop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.bbig{animation:none}}
 @media(max-width:420px){.gp{padding-left:0}.nut .side b{font-size:20px}nav a{font-size:11px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style></head><body>
@@ -246,6 +257,8 @@ textarea{font:13px/1.4 ui-monospace,monospace;resize:vertical}
   <div class="macros" id="macros"></div>
   <div class="row" style="margin-top:16px"><button class="alt" onclick="location.hash='repas'">+ Ajouter un repas</button></div>
  </div>
+ <p class="lbl" id="bdgLbl">Mes badges</p>
+ <div class="card"><p class="note" id="bdgSum" style="margin:0 0 12px"></p><div class="bgrid" id="bdgGrid"></div><button class="alt" id="bdgMore" style="width:100%;margin-top:12px"></button></div>
  <p class="lbl">Ta semaine</p>
  <div class="card"><p class="note" id="weekTot" style="margin-top:0"></p><div class="week" id="week"></div></div>
  <div class="card"><details><summary>Mon profil et mes objectifs</summary>
@@ -331,6 +344,7 @@ textarea{font:13px/1.4 ui-monospace,monospace;resize:vertical}
  <div class="row" style="margin-top:10px"><button class="alt" id="iPaste">Coller</button></div>
  <div id="iPrev" style="margin-top:14px"></div>
  <button id="iAdd" style="width:100%;margin-top:6px" disabled>Ajouter à mes séances</button></div></div>
+<div class="cdlg" id="bdlg" hidden><div class="cbox bwin" role="alertdialog" aria-modal="true" aria-labelledby="bwT" aria-describedby="bwD"><div class="bbig" id="bwI"></div><p class="bnew" id="bwK">Nouveau badge !</p><h2 id="bwT"></h2><p id="bwD"></p><button id="bwOk" style="width:100%">Super !</button></div></div>
 <nav id="nav"></nav>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="undo">Annuler</button></div>
 <script>
@@ -352,7 +366,8 @@ const blank=()=>({name:"",goals:{min:30,waterL:2.5,steps:10000,sleep:8,kcal:2200
 const norm=o=>{const b=blank(),n=Object.assign(b,o);n.goals=Object.assign(blank().goals,o&&o.goals);if(o&&o.goals&&o.goals.water&&!o.goals.waterL)n.goals.waterL=o.goals.water*0.25;n.programs=(n.programs||[]).map(p=>({...p,ex:(p.ex||[]).map(fixEx)}));if(n.live&&!(n.live.ex||[]).every(e=>e.sets))n.live=null;return n};
 let S=blank(),ref=null,writing=Promise.resolve(),saveT=null;
 try{const l=JSON.parse(localStorage.getItem("elan"));if(l)S=norm(l)}catch(e){}
-const save=()=>{try{localStorage.setItem("elan",JSON.stringify(S))}catch(e){}
+let bT=null;
+const save=()=>{try{localStorage.setItem("elan",JSON.stringify(S))}catch(e){}clearTimeout(bT);bT=setTimeout(()=>{try{renderBadges()}catch(e){}},60);
  if(!ref)return;clearTimeout(saveT);saveT=setTimeout(()=>{const body=JSON.parse(JSON.stringify(S));writing=writing.then(()=>ref.set(body)).then(()=>{$("sync").textContent="Données sauvegardées dans ton compte."}).catch(()=>{$("sync").textContent="Sauvegarde sur cet appareil uniquement."})},700)};
 const kgNow=()=>S.weights.length?S.weights[S.weights.length-1].kg:70;
 const minOn=k=>S.sessions.filter(s=>s.d===k).reduce((a,s)=>a+s.min,0);
@@ -363,6 +378,52 @@ $("nav").innerHTML=TABS.map(([id,l,p])=>`<a href="#${id}" data-t="${id}"><svg vi
 const route=()=>{let h=location.hash.slice(1);if(h==="corps")h="progres";const t=TABS.some(x=>x[0]===h)?h:"jour";document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id===t));document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("on",a.dataset.t===t));if(t==="progres")renderProgress();window.scrollTo(0,0)};
 window.addEventListener("hashchange",route);
 $("planBtn").onclick=()=>{location.hash="muscu";ed=null;renderMuscu();setTimeout(()=>$("planCard").scrollIntoView({behavior:"smooth"}),50)};
+/* badges */
+function badgeStats(){const ss=[...S.sessions].sort((a,b)=>a.d.localeCompare(b.d)||a.id-b.id),musc=ss.filter(x=>x.type==="Musculation");
+ const tonnes=ss.reduce((a,x)=>a+(x.ex||[]).reduce((b,e)=>b+(e.s||0)*(e.r||0)*(e.kg||0),0),0);
+ let pr=0;const mx={};musc.forEach(x=>(x.ex||[]).forEach(e=>{if(!(e.kg>0))return;if(mx[e.n]!=null&&e.kg>mx[e.n])pr++;mx[e.n]=Math.max(mx[e.n]||0,e.kg)}));
+ const days=[...new Set(ss.filter(x=>x.min>0).map(x=>x.d))].sort();let best=0,run=0,prev=null;days.forEach(k=>{const [y,m,d]=k.split("-");const t=new Date(y,m-1,d).getTime();run=prev!=null&&Math.round((t-prev)/864e5)===1?run+1:1;best=Math.max(best,run);prev=t});
+ const wk={};ss.forEach(x=>{const [y,m,d]=x.d.split("-");const t=new Date(y,m-1,d);t.setDate(t.getDate()-((t.getDay()+6)%7));const k=key(t);wk[k]=(wk[k]||0)+x.min});const wkMax=Math.max(0,...Object.values(wk));
+ const g=S.goals,cnt=(o,f)=>Object.entries(o||{}).filter(([k,v])=>f(v,k)).length;
+ const hours=musc.map(x=>new Date(x.id).getHours());
+ const cur=S.weights.length?S.weights[S.weights.length-1].kg:null,st=S.weights.length?S.weights[0].kg:null;
+ return {musc:musc.length,tonnes,pr,best,wkMax,water:cnt(S.water,v=>v*0.25>=g.waterL),sleep:cnt(S.sleep,v=>v>=g.sleep),steps:cnt(S.steps,v=>v>=g.steps),food:cnt(S.meals,v=>v&&v.length>0),progs:S.programs.length,early:hours.some(h=>h<8),late:hours.some(h=>h>=21),wgoal:!!(S.goalKg&&cur!=null&&st!=null&&st!==S.goalKg&&(st>S.goalKg?cur<=S.goalKg:cur>=S.goalKg))}}
+const BADGES=[
+ ["prog","📝","Architecte","Crée ta première séance prête",s=>[s.progs,1]],
+ ["s1","💪","Premier pas","Termine ta première séance de muscu",s=>[s.musc,1]],
+ ["s10","🥉","Régulier","10 séances de muscu",s=>[s.musc,10]],
+ ["s25","🥈","Assidu","25 séances de muscu",s=>[s.musc,25]],
+ ["s50","🥇","Acharné","50 séances de muscu",s=>[s.musc,50]],
+ ["s100","🏆","Légende","100 séances de muscu",s=>[s.musc,100]],
+ ["pr","🏅","Record battu","Bats ton record de charge sur un exercice",s=>[s.pr,1]],
+ ["t1","🏋️","Une tonne","1 000 kg soulevés au total",s=>[s.tonnes,1000]],
+ ["t10","🦍","Dix tonnes","10 000 kg soulevés au total",s=>[s.tonnes,10000]],
+ ["t50","🐘","Poids lourd","50 000 kg soulevés au total",s=>[s.tonnes,50000]],
+ ["st3","🔥","En feu","3 jours de sport d'affilée",s=>[s.best,3]],
+ ["st7","⚡","Inarrêtable","7 jours de sport d'affilée",s=>[s.best,7]],
+ ["w150","🎯","Semaine OMS","150 min d'activité en une semaine",s=>[s.wkMax,150]],
+ ["wa1","💧","Bien hydraté","Atteins ton objectif d'eau",s=>[s.water,1]],
+ ["wa7","🌊","Source vive","Objectif d'eau atteint 7 jours",s=>[s.water,7]],
+ ["sl7","😴","Gros dormeur","Objectif de sommeil atteint 7 nuits",s=>[s.sleep,7]],
+ ["stp","👟","Marcheur","Atteins ton objectif de pas",s=>[s.steps,1]],
+ ["fd7","🥗","Bien nourri","Note tes repas 7 jours",s=>[s.food,7]],
+ ["early","🌅","Lève-tôt","Termine une séance avant 8 h",s=>[s.early?1:0,1]],
+ ["late","🌙","Oiseau de nuit","Termine une séance après 21 h",s=>[s.late?1:0,1]],
+ ["wg","⚖️","Objectif atteint","Atteins ton objectif de poids",s=>[s.wgoal?1:0,1]]];
+let bQueue=[],bAll=false;
+function renderBadges(){const st=badgeStats(),first=!S.badges;if(first)S.badges={};let fresh=[];
+ const rows=BADGES.map(([id,ic,n,d,f])=>{const [v,goal]=f(st),ok=v>=goal;if(ok&&!S.badges[id]){S.badges[id]=today();fresh.push(id)}return {id,ic,n,d,v,goal,on:!!S.badges[id]}});
+ if(fresh.length||first)save();
+ const got=rows.filter(r=>r.on).length;$("bdgSum").textContent=got+" badge"+(got>1?"s":"")+" sur "+rows.length+". Touche un badge pour voir comment l'obtenir.";
+ rows.sort((a,b)=>b.on-a.on||(b.v/b.goal)-(a.v/a.goal));$("bdgMore").textContent=bAll?"Voir moins":"Voir les "+rows.length+" badges";
+ $("bdgGrid").innerHTML=(bAll?rows:rows.slice(0,9)).map(r=>`<button class="bdg ${r.on?"on":""}" data-b="${r.id}" aria-label="${esc(r.n)} : ${r.on?"obtenu":"pas encore obtenu"}"><span class="bi">${r.ic}</span>${esc(r.n)}${r.on?`<small>${esc(fmtD(S.badges[r.id]))}</small>`:r.goal>1?`<span class="pb"><i style="width:${Math.min(100,r.v/r.goal*100)}%"></i></span><small>${nf(Math.min(r.v,r.goal))} / ${nf(r.goal)}</small>`:`<small>À débloquer</small>`}</button>`).join("");
+ if(!first&&fresh.length){bQueue.push(...fresh);showBadge()}}
+function showBadge(){if(!$("bdlg").hidden||!bQueue.length)return;const id=bQueue.shift(),b=BADGES.find(x=>x[0]===id);if(!b)return showBadge();
+ $("bwI").textContent=b[1];$("bwT").textContent=b[2];$("bwD").textContent=b[3];$("bwK").textContent=bQueue.length?"Nouveau badge ! (+"+bQueue.length+")":"Nouveau badge !";$("bdlg").hidden=false;$("bwOk").focus();try{beep(880,.12);setTimeout(()=>beep(1320,.2),140)}catch(e){}}
+$("bdgMore").onclick=()=>{bAll=!bAll;renderBadges();if(!bAll)$("bdgLbl").scrollIntoView({behavior:"smooth"})};
+$("bwOk").onclick=()=>{$("bdlg").hidden=true;setTimeout(showBadge,150)};
+$("bdlg").addEventListener("click",e=>{if(e.target.id==="bdlg")$("bwOk").click()});
+$("bdgGrid").onclick=e=>{const b=e.target.closest("[data-b]");if(!b)return;const x=BADGES.find(y=>y[0]===b.dataset.b);const on=S.badges&&S.badges[x[0]];toast(x[1]+" "+x[2]+" : "+x[3]+(on?" (obtenu le "+fmtD(on)+")":""))};
 /* toast / undo */
 let undoFn=null,toastT;
 const toast=(m,fn)=>{$("toastMsg").textContent=m;undoFn=fn;$("undo").style.display=fn?"":"none";$("toast").classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>$("toast").classList.remove("on"),5000)};
@@ -514,7 +575,7 @@ function render(){
  if(S.height)$("cmIn").value=S.height;
  const kg=S.weights.length?kgNow():null;
  if(kg&&S.height){const b=kg/((S.height/100)**2);const c=b<18.5?"insuffisance pondérale":b<25?"corpulence normale":b<30?"surpoids":"obésité";$("imc").innerHTML=`IMC : <b>${nf(b,1)}</b> (${c}). <span class="note">L'IMC est un repère général, il ne remplace pas l'avis d'un médecin.</span>`}else $("imc").textContent="Indique ton poids et ta taille pour voir ton IMC.";
- renderProgress();renderMuscu();
+ renderProgress();renderMuscu();renderBadges();
 }
 /* progrès */
 let per=30;
