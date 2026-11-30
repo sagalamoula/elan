@@ -325,6 +325,12 @@ textarea{font:13px/1.4 ui-monospace,monospace;resize:vertical}
  <div class="shh"><button class="rb" id="fBack" aria-label="Retour" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><div><h2 id="fT">Ajouter un aliment</h2><p class="note" id="fSub"></p></div><button class="rb" id="fX" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
  <div id="fBody"></div></div></div>
 <div class="cdlg" id="cdlg" hidden><div class="cbox" role="alertdialog" aria-modal="true" aria-labelledby="cT" aria-describedby="cM"><h2 id="cT"></h2><p id="cM"></p><div class="row"><button class="alt" id="cNo">Annuler</button><button class="danger2" id="cYes">Supprimer</button></div></div></div>
+<div class="sheetbg" id="isheet" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="iT" style="height:auto;max-height:88vh"><div class="handle"></div>
+ <div class="shh"><div><h2 id="iT">Importer une séance</h2><p class="note" id="iHelp"></p></div><button class="rb" id="iX" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+ <textarea id="iTxt" rows="5" spellcheck="false" style="margin-top:14px" aria-label="Message de partage"></textarea>
+ <div class="row" style="margin-top:10px"><button class="alt" id="iPaste">Coller</button></div>
+ <div id="iPrev" style="margin-top:14px"></div>
+ <button id="iAdd" style="width:100%;margin-top:6px" disabled>Ajouter à mes séances</button></div></div>
 <nav id="nav"></nav>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="undo">Annuler</button></div>
 <script>
@@ -623,11 +629,11 @@ function renderMuscu(){
   {const w=new Date();w.setDate(w.getDate()-((w.getDay()+6)%7));const wk=key(w),nw=S.sessions.filter(x=>x.type==="Musculation"&&x.d>=wk).length,np=S.programs.length;$("muSub").textContent=np+" séance"+(np>1?"s":"")+" prête"+(np>1?"s":"")+" · "+nw+" faite"+(nw>1?"s":"")+" cette semaine"}
   $("muTop").innerHTML=(S.live?`<div class="card livec"><span class="xico" style="color:var(--hot)">${DUMB}</span><span class="t"><b>En cours : ${esc(S.live.name)}</b><small>${S.live.ex.reduce((a,e)=>a+e.sets.filter(s=>s.done).length,0)} / ${nSets(S.live)} séries faites</small></span><button data-a="resume">Reprendre</button></div>`:"")
   +`<p class="lbl" style="margin-top:8px">Mes séances prêtes</p><p class="note" style="margin:-6px 4px 14px">Prépare une séance une fois, puis réutilise-la autant de fois que tu veux. Tes derniers poids sont gardés.</p>`
-  +(S.programs.length?S.programs.map(p=>{const u=used(p.id),l=u.length?u.reduce((a,b)=>a.d>b.d?a:b).d:null;return `<div class="progc"><span class="xico" style="color:${GC[(p.ex[0]||{}).g]||"var(--hot)"}">${DUMB}</span><span class="t"><b>${esc(p.name)}</b><small>${p.ex.length} exercice${p.ex.length>1?"s":""} · ${nSets(p)} séries · ~${fdur(estMin(p))}</small><small>${u.length?"Faite "+u.length+" fois · dernière le "+esc(fmtD(l)):"Jamais faite pour l'instant"}</small><span class="pbtn"><button data-a="go" data-id="${p.id}">Démarrer</button><button class="alt" data-open="${p.id}">Modifier</button><button class="alt" data-a="dup" data-id="${p.id}" aria-label="Dupliquer ${esc(p.name)}">Dupliquer</button></span></span></div>`}).join(""):`<p class="empty" style="margin-bottom:10px">Aucune séance prête. Crée la tienne ou ajoute un modèle ci-dessous.</p>`)
-  +`<button class="newp" data-a="new">+ Créer une séance</button>`
+  +(S.programs.length?S.programs.map(p=>{const u=used(p.id),l=u.length?u.reduce((a,b)=>a.d>b.d?a:b).d:null;return `<div class="progc"><span class="xico" style="color:${GC[(p.ex[0]||{}).g]||"var(--hot)"}">${DUMB}</span><span class="t"><b>${esc(p.name)}</b><small>${p.ex.length} exercice${p.ex.length>1?"s":""} · ${nSets(p)} séries · ~${fdur(estMin(p))}</small><small>${u.length?"Faite "+u.length+" fois · dernière le "+esc(fmtD(l)):"Jamais faite pour l'instant"}</small><span class="pbtn"><button data-a="go" data-id="${p.id}">Démarrer</button><button class="alt" data-open="${p.id}">Modifier</button><button class="alt" data-a="dup" data-id="${p.id}" aria-label="Dupliquer ${esc(p.name)}">Dupliquer</button><button class="alt" data-a="share" data-id="${p.id}" aria-label="Partager ${esc(p.name)}">Partager</button></span></span></div>`}).join(""):`<p class="empty" style="margin-bottom:10px">Aucune séance prête. Crée la tienne ou ajoute un modèle ci-dessous.</p>`)
+  +`<div class="row" style="margin-bottom:14px"><button class="newp" data-a="new" style="margin:0;flex:2 1 180px">+ Créer une séance</button><button class="alt newp" data-a="imp" style="margin:0;flex:1 1 140px">Importer</button></div>`
   +`<p class="lbl">Modèles prêts à l'emploi</p><div class="card" style="padding-block:6px">${TPL.map((t,k)=>`<div class="tplr"><span class="t"><b>${esc(t.name)}</b><small>${t.ex.length} exercices · ${esc(t.d)}</small></span>${own.has(t.name)?`<span class="badge ok">Ajouté</span>`:`<button class="alt" data-a="tpl" data-k="${k}">Ajouter</button>`}</div>`).join("")}</div>`;return}
  const live=ed.mode==="live";
- $("muEd").innerHTML=`<div class="topbar"><button class="rb" data-a="back" aria-label="Retour">${SV('<path d="M19 12H5M11 6l-6 6 6 6"/>')}</button><span class="sp"></span>${live?`<span class="pill" id="liveClock"></span><button class="rb" data-a="quit" aria-label="Abandonner la séance">${SV('<path d="M6 6l12 12M18 6 6 18"/>')}</button>`:`<button class="rb" data-a="dup" aria-label="Dupliquer cette séance">${SV('<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>')}</button><button class="rb" data-a="del" aria-label="Supprimer cette séance">${TRASH}</button>`}</div>
+ $("muEd").innerHTML=`<div class="topbar"><button class="rb" data-a="back" aria-label="Retour">${SV('<path d="M19 12H5M11 6l-6 6 6 6"/>')}</button><span class="sp"></span>${live?`<span class="pill" id="liveClock"></span><button class="rb" data-a="quit" aria-label="Abandonner la séance">${SV('<path d="M6 6l12 12M18 6 6 18"/>')}</button>`:`<button class="rb" data-a="share" aria-label="Partager cette séance">${SV('<path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>')}</button><button class="rb" data-a="dup" aria-label="Dupliquer cette séance">${SV('<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>')}</button><button class="rb" data-a="del" aria-label="Supprimer cette séance">${TRASH}</button>`}</div>
  <div class="meta"><span class="date">${new Date().toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})}</span><span class="date">${nSets(o)} séries · ~${fdur(estMin(o))}</span></div>
  <div class="tt"><input class="ttin" id="edName" maxlength="40" value="${esc(o.name)}" aria-label="Nom de la séance">${SV('<path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/>')}</div>
  <p class="lbl">${live?"Touche le numéro d'une série quand elle est faite, et le temps de repos pour lancer le chrono":"Séance prête · modifiée automatiquement"}</p>
@@ -655,6 +661,8 @@ $("muscu").addEventListener("click",e=>{const op=e.target.closest("[data-open]")
  case "dup":{const src=o&&ed?o:S.programs.find(x=>x.id==b.dataset.id);if(!src)break;const c={id:Date.now(),name:(src.name+" (copie)").slice(0,40),ex:JSON.parse(JSON.stringify(src.ex))};S.programs.push(c);ed={mode:"tpl",pid:c.id};menuOpen=-1;save();renderMuscu();window.scrollTo(0,0);toast("Copie créée, tu peux la modifier");break}
  case "tpl":{const t=TPL[+b.dataset.k];S.programs.push({id:Date.now(),name:t.name,ex:JSON.parse(JSON.stringify(t.ex))});save();renderMuscu();toast("« "+t.name+" » ajoutée à tes séances prêtes");break}
  case "save":{if(!o.ex.length){toast("Ajoute au moins un exercice");break}const n=$("edName").value.trim();if(n)o.name=n.slice(0,40);ed=null;menuOpen=-1;save();render();window.scrollTo(0,0);toast("Séance prête enregistrée");break}
+ case "share":{const src=ed&&o?o:S.programs.find(x=>x.id==b.dataset.id);if(src)shareProg(src);break}
+ case "imp":openImport("");break;
  case "resume":ed={mode:"live"};renderMuscu();window.scrollTo(0,0);break;
  case "back":closeEd();break;
  case "quit":{const old=S.live;S.live=null;rest=0;ed=null;save();render();toast("Séance abandonnée",()=>{S.live=old});break}
@@ -682,6 +690,34 @@ $("muscu").addEventListener("change",e=>{const t=e.target,o=tgt();if(!o)return;
  if(t.id==="edName"){o.name=t.value.trim()||"Séance";if(ed.mode==="tpl"&&S.live&&S.live.pid===o.id)S.live.name=o.name;if(ed.mode==="live"){const p=S.programs.find(x=>x.id===o.pid);if(p)p.name=o.name}save();return}
  if(!t.dataset.f)return;const c=t.closest(".exc");if(!c)return;const s=o.ex[+c.dataset.x].sets[+t.dataset.j],v=t.value===""?null:+t.value;
  if(t.dataset.f==="kg")s.kg=v==null?null:Math.max(0,Math.round(v*4)/4);if(t.dataset.f==="r")s.r=v==null?null:Math.max(1,Math.round(v));if(t.dataset.f==="rest"){s.rest=v||0;save();renderMuscu();return}save()});
+/* partage de séances */
+const b64e=str=>{const by=new TextEncoder().encode(str);let bin="";by.forEach(x=>bin+=String.fromCharCode(x));return btoa(bin).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")};
+const b64d=t=>{t=t.replace(/-/g,"+").replace(/_/g,"/");while(t.length%4)t+="=";const bin=atob(t);return new TextDecoder().decode(Uint8Array.from(bin,c=>c.charCodeAt(0)))};
+const appUrl=()=>location.origin+location.pathname;
+function shareProg(p){const code=b64e(JSON.stringify({v:1,n:p.name,e:p.ex.map(e=>[e.n,e.g||"Perso",e.sets.map(x=>[x.r??null,+x.rest||0])])}));
+ const txt=`💪 « ${p.name} » : ma séance sur Élan\n${p.ex.map(e=>"• "+e.n+" : "+e.sets.length+" × "+(e.sets[0]&&e.sets[0].r||"—")).join("\n")}\n\nPour l'ajouter dans ton appli Élan :\n1. Copie tout ce message\n2. Dans Élan : Muscu › Importer\n\nPas encore Élan ? Ouvre ce lien :\n${appUrl()}#s=${code}`;
+ if(navigator.share){navigator.share({title:"Séance "+p.name,text:txt}).catch(()=>{})}
+ else{(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast("Message copié : colle-le à ton ami")).catch(()=>{openImport(txt,true)})}}
+function parseShare(t){const m=String(t).match(/#s=([A-Za-z0-9_-]{8,})/);if(!m)return null;try{const o=JSON.parse(b64d(m[1]));if(!o||!Array.isArray(o.e))return null;
+ const num=(v,lo,hi)=>{v=+v;return isFinite(v)?Math.min(hi,Math.max(lo,Math.round(v))):null};
+ const ex=o.e.slice(0,30).map(x=>Array.isArray(x)&&typeof x[0]==="string"?{n:x[0].slice(0,40),g:(GROUPS.includes(x[1])?x[1]:gOf(x[0])),sets:(Array.isArray(x[2])?x[2]:[]).slice(0,20).map(y=>({kg:null,r:num(y&&y[0],1,500),rest:RESTS.includes(+(y&&y[1]))?+y[1]:90}))}:null).filter(x=>x&&x.n&&x.sets.length);
+ return ex.length?{name:String(o.n||"Séance partagée").slice(0,40),ex}:null}catch(e){return null}}
+let impData=null;
+function openImport(prefill,copyMode){$("isheet").hidden=false;document.body.style.overflow="hidden";$("iTxt").value=prefill||"";
+ $("iT").textContent=copyMode?"Copie ce message":"Importer une séance";$("iHelp").textContent=copyMode?"Sélectionne tout le texte ci-dessous, copie-le, puis envoie-le à ton ami.":"Colle le message de partage envoyé par ton ami.";
+ $("iPaste").hidden=!!copyMode||!(navigator.clipboard&&navigator.clipboard.readText);$("iAdd").hidden=!!copyMode;previewImport();if(copyMode){$("iTxt").focus();$("iTxt").select()}}
+const closeImport=()=>{$("isheet").hidden=true;document.body.style.overflow="";impData=null};
+function previewImport(){impData=parseShare($("iTxt").value);const v=$("iPrev");
+ if(!$("iTxt").value.trim()||$("iAdd").hidden){v.innerHTML="";$("iAdd").disabled=true;return}
+ if(!impData){v.innerHTML=`<p class="empty">Aucune séance trouvée dans ce texte. Vérifie que tu as copié tout le message.</p>`;$("iAdd").disabled=true;return}
+ $("iAdd").disabled=false;v.innerHTML=`<div class="prog"><h3>${esc(impData.name)}</h3><ul>${impData.ex.map(e=>`<li>${esc(e.n)} : ${e.sets.length} × ${e.sets[0].r??"—"}</li>`).join("")}</ul><p class="note" style="margin:0">Les poids sont à remplir avec tes propres charges.</p></div>`}
+$("iTxt").oninput=previewImport;$("iX").onclick=closeImport;
+$("isheet").addEventListener("click",e=>{if(e.target.id==="isheet")closeImport()});
+$("iPaste").onclick=()=>navigator.clipboard.readText().then(t=>{$("iTxt").value=t;previewImport()}).catch(()=>{$("iTxt").focus();toast("Appuie longuement dans le champ puis « Coller »")});
+$("iAdd").onclick=()=>{if(!impData)return;let n=impData.name;if(S.programs.some(p=>p.name===n))n=(n+" (ami)").slice(0,40);S.programs.push({id:Date.now(),name:n,ex:impData.ex});save();closeImport();ed=null;location.hash="muscu";render();toast("« "+n+" » ajoutée à tes séances prêtes")};
+const checkShareHash=()=>{if(location.hash.startsWith("#s=")){const t=location.href;history.replaceState(null,"",location.pathname+"#muscu");route();openImport(t)}};
+window.addEventListener("hashchange",checkShareHash);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("isheet").hidden)closeImport()});
 /* bibliothèque d'exercices */
 const GROUPS=["Tous",...Object.keys(LIB),"Perso"];
 const customs=()=>[...new Set([...S.programs.flatMap(p=>p.ex),...S.sessions.flatMap(s=>s.ex||[])].map(e=>e.n))].filter(n=>!ALL.some(x=>x.n===n)).map(n=>({n,g:"Perso"}));
@@ -714,7 +750,7 @@ const tick=()=>{T.left--;if(T.left<=3&&T.left>0)beep(660,.08);if(T.left>0)return
 $("tStart").onclick=()=>{try{T.ac=T.ac||new (window.AudioContext||window.webkitAudioContext)();T.ac.resume()}catch(e){}
  if(T.run){clearInterval(T.iv);T.run=false;return showT()}if(T.phase==="ready"||T.phase==="done"){T.round=1;T.phase="work";T.left=cfg().w;beep()}T.run=true;T.iv=setInterval(tick,1000);showT()};
 $("tReset").onclick=reset;["tWork","tRest","tRounds"].forEach(id=>$(id).onchange=()=>{if(!T.run)reset()});
-reset();route();render();
+reset();route();render();checkShareHash();
 /* application installable : hors connexion */
 $("sync").textContent="Données enregistrées sur ce téléphone. Pense à faire une sauvegarde de temps en temps (Accueil › Mon profil).";
 if("serviceWorker" in navigator){const had=!!navigator.serviceWorker.controller;let rl=false;
