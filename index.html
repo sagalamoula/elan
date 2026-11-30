@@ -214,6 +214,8 @@ textarea{font:13px/1.4 ui-monospace,monospace;resize:vertical}
 .hhero h1{font-size:clamp(36px,9vw,46px)}
 .hhero .date{color:rgba(255,255,255,.9)}.hhero h1{color:#fff}
 .hhero .plan{color:#fff;border-color:rgba(255,255,255,.9);background:rgba(255,255,255,.12)}
+.mhero{background:linear-gradient(180deg,#dcc4ff 0%,#a173f2 40%,#7046cc 70%,var(--bg) 100%);padding-top:calc(30px + env(safe-area-inset-top));padding-bottom:56px}
+.mhero h1{color:#fff;font-size:clamp(36px,9vw,46px)}.msub{margin:6px 0 0;color:rgba(255,255,255,.92);font-weight:600}
 .hhead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 @media(max-width:420px){.gp{padding-left:0}.nut .side b{font-size:20px}nav a{font-size:11px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
@@ -280,7 +282,7 @@ textarea{font:13px/1.4 ui-monospace,monospace;resize:vertical}
  <div class="card"><h2>Historique</h2><ul class="list" id="sList"></ul></div>
 </section>
 <section id="muscu">
- <div id="muList"><h1 style="margin-bottom:16px">Muscu</h1><div id="muTop"></div>
+ <div id="muList"><div class="nhero mhero"><h1>Muscu</h1><p class="msub" id="muSub"></p></div><div id="muTop"></div>
   <div class="card" id="planCard"><h2>Mon planning de la semaine</h2><div id="planRows"></div><p class="note">La séance du jour s'affiche sur l'accueil.</p></div></div>
  <div id="muEd" hidden></div>
 </section>
@@ -618,6 +620,7 @@ function renderMuscu(){
  renderPlan();const o=tgt();if(ed&&!o)ed=null;
  $("muList").hidden=!!ed;$("muEd").hidden=!ed;
  if(!ed){const used=id=>S.sessions.filter(x=>x.pid==id),own=new Set(S.programs.map(p=>p.name));
+  {const w=new Date();w.setDate(w.getDate()-((w.getDay()+6)%7));const wk=key(w),nw=S.sessions.filter(x=>x.type==="Musculation"&&x.d>=wk).length,np=S.programs.length;$("muSub").textContent=np+" séance"+(np>1?"s":"")+" prête"+(np>1?"s":"")+" · "+nw+" faite"+(nw>1?"s":"")+" cette semaine"}
   $("muTop").innerHTML=(S.live?`<div class="card livec"><span class="xico" style="color:var(--hot)">${DUMB}</span><span class="t"><b>En cours : ${esc(S.live.name)}</b><small>${S.live.ex.reduce((a,e)=>a+e.sets.filter(s=>s.done).length,0)} / ${nSets(S.live)} séries faites</small></span><button data-a="resume">Reprendre</button></div>`:"")
   +`<p class="lbl" style="margin-top:8px">Mes séances prêtes</p><p class="note" style="margin:-6px 4px 14px">Prépare une séance une fois, puis réutilise-la autant de fois que tu veux. Tes derniers poids sont gardés.</p>`
   +(S.programs.length?S.programs.map(p=>{const u=used(p.id),l=u.length?u.reduce((a,b)=>a.d>b.d?a:b).d:null;return `<div class="progc"><span class="xico" style="color:${GC[(p.ex[0]||{}).g]||"var(--hot)"}">${DUMB}</span><span class="t"><b>${esc(p.name)}</b><small>${p.ex.length} exercice${p.ex.length>1?"s":""} · ${nSets(p)} séries · ~${fdur(estMin(p))}</small><small>${u.length?"Faite "+u.length+" fois · dernière le "+esc(fmtD(l)):"Jamais faite pour l'instant"}</small><span class="pbtn"><button data-a="go" data-id="${p.id}">Démarrer</button><button class="alt" data-open="${p.id}">Modifier</button><button class="alt" data-a="dup" data-id="${p.id}" aria-label="Dupliquer ${esc(p.name)}">Dupliquer</button></span></span></div>`}).join(""):`<p class="empty" style="margin-bottom:10px">Aucune séance prête. Crée la tienne ou ajoute un modèle ci-dessous.</p>`)
