@@ -210,15 +210,19 @@ nav a svg{display:block;margin:0 auto 3px;width:25px;height:25px}nav a.on{color:
 .cbox{background:var(--card);border-radius:24px;padding:22px;width:100%;max-width:380px;box-shadow:0 20px 50px rgba(0,0,0,.3)}.cbox h2{margin:0 0 6px}.cbox p{margin:0 0 18px;color:var(--mute)}.cbox button{flex:1 1 120px}.danger2{background:#e5484d}
 textarea{font:13px/1.4 ui-monospace,monospace;resize:vertical}
 .filebtn{display:grid;place-items:center;min-height:46px;border-radius:14px;background:var(--hot2);color:var(--ink);font:700 16px Manrope,sans-serif;cursor:pointer;text-align:center;padding:10px}.filebtn input{display:none}
+.hhero{background:linear-gradient(180deg,#9fdcff 0%,#45b5ef 40%,#1f86c9 70%,var(--bg) 100%);padding-top:calc(30px + env(safe-area-inset-top));padding-bottom:64px}
+.hhero h1{font-size:clamp(36px,9vw,46px)}
+.hhero .date{color:rgba(255,255,255,.9)}.hhero h1{color:#fff}
+.hhero .plan{color:#fff;border-color:rgba(255,255,255,.9);background:rgba(255,255,255,.12)}
 .hhead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 @media(max-width:420px){.gp{padding-left:0}.nut .side b{font-size:20px}nav a{font-size:11px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style></head><body>
 <main>
 <section id="jour">
- <div class="hhead"><div><p class="date" id="date"></p><h1 id="hello">Bonjour</h1></div><button class="rb" id="themeBtn" aria-label="Passer en mode sombre"></button></div>
- <button class="plan" id="planBtn"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/></svg>Planifier mes séances</button>
- <p class="lbl">Objectifs du jour</p>
+ <div class="nhero hhero"><div class="hhead"><div><p class="date" id="date"></p><h1 id="hello">Bonjour</h1></div><button class="rb dk" id="themeBtn" aria-label="Passer en mode sombre"></button></div>
+ <button class="plan" id="planBtn"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/></svg>Planifier mes séances</button></div>
+ <p class="lbl" style="margin-top:4px">Objectifs du jour</p>
  <div class="card" style="padding-block:4px" id="goals">
   <div class="goal"><button class="gh" aria-expanded="false" aria-controls="gp-sleep"><span class="ico" style="background:var(--sl2);color:var(--sl)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></span><span class="gm"><span class="gt"><span>Sommeil</span><span class="gv"><b id="vSleep"></b> / <span id="tSleep"></span></span></span><span class="bar"><i id="bSleep" style="background:var(--sl)"></i></span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg></button>
    <div class="gp" id="gp-sleep" hidden><div class="row"><div><label for="sleepIn">Heures dormies cette nuit</label><input id="sleepIn" type="number" min="0" max="16" step="0.25" inputmode="decimal" placeholder="ex. 7,5"></div><button id="sleepBtn">Enregistrer</button></div></div></div>
