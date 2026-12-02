@@ -35,7 +35,7 @@ section{display:none}section.on{display:block}
 .plan{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:20px;background:transparent;color:var(--ink);border:2px solid var(--ink);border-radius:999px;font-size:18px;font-weight:700;min-height:58px}
 .ico{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;flex:none}
 .ico svg{width:26px;height:26px}
-.goal+.goal{border-top:1px solid var(--line)}
+.goal:not([hidden])~.goal:not([hidden]){border-top:1px solid var(--line)}
 .gh{display:flex;align-items:center;gap:14px;width:100%;background:none;color:var(--ink);padding:14px 0;border-radius:0;text-align:left;font-weight:600}
 .gm{flex:1}.gt{display:flex;justify-content:space-between;gap:8px;font-size:17px;margin-bottom:8px}
 .gv{white-space:nowrap;color:var(--mute)}.gv b{color:var(--ink);font-weight:800}
@@ -244,6 +244,11 @@ textarea{font:13px/1.4 ui-monospace,monospace;resize:vertical}
 .qin input{width:110px;border:0;background:none;text-align:center;font:800 32px Manrope,sans-serif;padding:4px 0;margin:0;min-height:0;color:var(--ink)}.qin input:focus-visible{outline:none}
 .qin span{font-weight:700;color:var(--mute)}.qty button{font-size:18px}
 .qchips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:-6px 0 16px}.qchips button{min-height:36px;padding:4px 12px;font-size:13px;background:var(--track);color:var(--ink);border-radius:999px}.qchips button.on{background:var(--ink);color:var(--bg)}
+.lblrow{display:flex;align-items:baseline;justify-content:space-between;gap:10px}.link2{background:none;color:var(--hot);font-weight:800;font-size:15px;min-height:40px;padding:6px 4px}
+.gsr{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.gsr .t{flex:1;font-weight:700}.gsr small{display:block;color:var(--mute);font-weight:500}
+.sw{position:relative;width:52px;height:32px;min-height:32px;border-radius:999px;background:var(--track);padding:0;flex:none}.sw::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .2s}
+.sw[aria-checked=true]{background:var(--hot)}.sw[aria-checked=true]::after{left:23px}
+.cgctl{display:flex;align-items:center;gap:8px}.cgctl input{text-align:center;font-weight:800;margin:0}.cgctl button{flex:none;min-width:52px}
 @media(max-width:420px){.gp{padding-left:0}.nut .side b{font-size:20px}nav a{font-size:11px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style></head><body>
@@ -251,16 +256,22 @@ textarea{font:13px/1.4 ui-monospace,monospace;resize:vertical}
 <section id="jour">
  <div class="nhero hhero"><div class="hhead"><div><p class="date" id="date"></p><h1 id="hello">Bonjour</h1></div><button class="rb dk" id="themeBtn" aria-label="Passer en mode sombre"></button></div>
  <button class="plan" id="planBtn"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/></svg>Planifier mes séances</button></div>
- <p class="lbl" style="margin-top:4px">Objectifs du jour</p>
+ <div class="lblrow"><p class="lbl" style="margin-top:4px">Objectifs du jour</p><button class="link2" id="gEdit">Modifier</button></div>
  <div class="card" style="padding-block:4px" id="goals">
-  <div class="goal"><button class="gh" aria-expanded="false" aria-controls="gp-sleep"><span class="ico" style="background:var(--sl2);color:var(--sl)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></span><span class="gm"><span class="gt"><span>Sommeil</span><span class="gv"><b id="vSleep"></b> / <span id="tSleep"></span></span></span><span class="bar"><i id="bSleep" style="background:var(--sl)"></i></span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg></button>
+  <div class="goal" data-g="sleep"><button class="gh" aria-expanded="false" aria-controls="gp-sleep"><span class="ico" style="background:var(--sl2);color:var(--sl)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></span><span class="gm"><span class="gt"><span>Sommeil</span><span class="gv"><b id="vSleep"></b> / <span id="tSleep"></span></span></span><span class="bar"><i id="bSleep" style="background:var(--sl)"></i></span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg></button>
    <div class="gp" id="gp-sleep" hidden><div class="row"><div><label for="sleepIn">Heures dormies cette nuit</label><input id="sleepIn" type="number" min="0" max="16" step="0.25" inputmode="decimal" placeholder="ex. 7,5"></div><button id="sleepBtn">Enregistrer</button></div></div></div>
-  <div class="goal"><button class="gh" aria-expanded="false" aria-controls="gp-water"><span class="ico" style="background:var(--wa2);color:var(--wa)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3c3 5 6 8 6 12a6 6 0 0 1-12 0c0-4 3-7 6-12z"/></svg></span><span class="gm"><span class="gt"><span>Hydratation</span><span class="gv"><b id="vWater"></b> / <span id="tWater"></span></span></span><span class="bar"><i id="bWater" style="background:var(--wa)"></i></span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg></button>
+  <div class="goal" data-g="water"><button class="gh" aria-expanded="false" aria-controls="gp-water"><span class="ico" style="background:var(--wa2);color:var(--wa)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3c3 5 6 8 6 12a6 6 0 0 1-12 0c0-4 3-7 6-12z"/></svg></span><span class="gm"><span class="gt"><span>Hydratation</span><span class="gv"><b id="vWater"></b> / <span id="tWater"></span></span></span><span class="bar"><i id="bWater" style="background:var(--wa)"></i></span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg></button>
    <div class="gp" id="gp-water" hidden><div class="row"><button id="w1">+ 25 cl</button><button id="w2">+ 50 cl</button><button class="alt" id="w0">− 25 cl</button></div></div></div>
-  <div class="goal"><button class="gh" aria-expanded="false" aria-controls="gp-steps"><span class="ico" style="background:var(--st2);color:var(--st)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 16c0-4 2-9 5-9 2 0 2 3 4 4l5 2c2 .7 2 3 0 3zM4 19.5h16"/></svg></span><span class="gm"><span class="gt"><span>Pas</span><span class="gv"><b id="vSteps"></b> / <span id="tSteps"></span></span></span><span class="bar"><i id="bSteps" style="background:var(--st)"></i></span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg></button>
+  <div class="goal" data-g="steps"><button class="gh" aria-expanded="false" aria-controls="gp-steps"><span class="ico" style="background:var(--st2);color:var(--st)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 16c0-4 2-9 5-9 2 0 2 3 4 4l5 2c2 .7 2 3 0 3zM4 19.5h16"/></svg></span><span class="gm"><span class="gt"><span>Pas</span><span class="gv"><b id="vSteps"></b> / <span id="tSteps"></span></span></span><span class="bar"><i id="bSteps" style="background:var(--st)"></i></span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg></button>
    <div class="gp" id="gp-steps" hidden><div class="row"><div><label for="stepsIn">Pas affichés par ton téléphone</label><input id="stepsIn" type="number" min="0" inputmode="numeric" placeholder="ex. 6500"></div><button id="stepsBtn">Enregistrer</button></div></div></div>
-  <div class="goal"><button class="gh" aria-expanded="false" aria-controls="gp-act"><span class="ico" style="background:var(--ac2);color:var(--ac)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-3 2-4 2-6 1 1 2 2 3 2 0-2-1-4 0-6z"/></svg></span><span class="gm"><span class="gt"><span>Activité</span><span class="gv"><b id="vAct"></b> / <span id="tAct"></span></span></span><span class="bar"><i id="bAct" style="background:var(--ac)"></i></span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg></button>
+  <div class="goal" data-g="act"><button class="gh" aria-expanded="false" aria-controls="gp-act"><span class="ico" style="background:var(--ac2);color:var(--ac)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-3 2-4 2-6 1 1 2 2 3 2 0-2-1-4 0-6z"/></svg></span><span class="gm"><span class="gt"><span>Activité</span><span class="gv"><b id="vAct"></b> / <span id="tAct"></span></span></span><span class="bar"><i id="bAct" style="background:var(--ac)"></i></span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg></button>
    <div class="gp" id="gp-act" hidden><p class="note" style="margin:0 0 10px">Les minutes viennent de tes séances de muscu terminées.</p><div class="row"><button onclick="location.hash='muscu'">Aller à Muscu</button></div></div></div>
+  <div class="goal" data-g="kcal" hidden><button class="gh" aria-expanded="false" aria-controls="gp-kcal"><span class="ico" style="background:var(--hot2);color:var(--hot)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-3 2-4 2-6 1 1 2 2 3 2 0-2-1-4 0-6z"/></svg></span><span class="gm"><span class="gt"><span>Calories</span><span class="gv"><b id="v-kcal"></b> / <span id="t-kcal"></span></span></span><span class="bar"><i id="b-kcal" style="background:var(--hot)"></i></span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg></button>
+   <div class="gp" id="gp-kcal" hidden><p class="note" style="margin:0 0 10px">Calories mangées aujourd'hui, d'après ton journal alimentaire.</p><div class="row"><button onclick="location.hash='repas'">Aller à Nutrition</button></div></div></div>
+  <div class="goal" data-g="prot" hidden><button class="gh" aria-expanded="false" aria-controls="gp-prot"><span class="ico" style="background:var(--sl2);color:var(--sl)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v18M4.5 3v5a2.5 2.5 0 0 0 5 0V3M17 21V3c-2.5 1.5-3.5 4.5-3.5 8H17"/></svg></span><span class="gm"><span class="gt"><span>Protéines</span><span class="gv"><b id="v-prot"></b> / <span id="t-prot"></span></span></span><span class="bar"><i id="b-prot" style="background:var(--sl)"></i></span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg></button>
+   <div class="gp" id="gp-prot" hidden><p class="note" style="margin:0 0 10px">Protéines mangées aujourd'hui, d'après ton journal alimentaire.</p><div class="row"><button onclick="location.hash='repas'">Aller à Nutrition</button></div></div></div>
+  <div id="cgoals"></div>
+  <p class="empty" id="gEmpty" hidden style="padding:16px 4px">Aucun objectif affiché. Touche « Modifier » pour en ajouter.</p>
  </div>
  <p class="lbl">Entraînement</p>
  <div class="card"><div class="fit" id="fit"></div></div>
@@ -376,6 +387,13 @@ textarea{font:13px/1.4 ui-monospace,monospace;resize:vertical}
  <div id="ncMan" hidden><label for="ncK">Calories par jour</label><input id="ncK" type="number" min="1000" max="6000" step="50" inputmode="numeric"><p class="note">Les macros seront réparties ainsi : 50 % glucides, 20 % protéines, 30 % lipides.</p></div>
  <button id="ncSave" style="width:100%;margin-top:14px">Enregistrer</button>
  <p class="note">Formule de Mifflin-St Jeor. Ce sont des estimations : ajuste selon l'évolution de ton poids sur 2 à 3 semaines. Pas un avis médical.</p></div></div>
+<div class="sheetbg" id="gsheet" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="gsT" style="height:auto;max-height:90vh"><div class="handle"></div>
+ <div class="shh"><div><h2 id="gsT">Mes objectifs du jour</h2><p class="note">Choisis ce que tu veux suivre sur l'accueil.</p></div><button class="rb" id="gsX" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+ <div id="gsList" style="margin-top:12px"></div>
+ <h3 style="margin:20px 0 4px;font-size:18px">Créer un objectif</h3><p class="note" style="margin-top:0">Idées :</p><div class="chips2" id="gsIdeas"></div>
+ <form id="gsForm"><label for="gsN">Nom</label><input id="gsN" maxlength="30" required placeholder="ex. Pompes">
+  <div class="row trio" style="margin-top:10px"><div><label for="gsV">Objectif par jour</label><input id="gsV" type="text" inputmode="decimal" required placeholder="ex. 50"></div><div><label for="gsU">Unité (facultatif)</label><input id="gsU" maxlength="12" placeholder="ex. min, pages"></div></div>
+  <button type="submit" style="width:100%;margin-top:12px">Ajouter l'objectif</button></form></div></div>
 <nav id="nav"></nav>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="undo">Annuler</button></div>
 <script>
@@ -496,6 +514,36 @@ $("ncSave").onclick=()=>{readCal();const before=S.goals.kcal;
   applyNutGoal()}
  save();closeCal();render();toast("Objectif : "+nf(S.goals.kcal)+" kcal par jour")};
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("csheet").hidden)closeCal()});
+/* objectifs du jour personnalisables */
+const GDEF=[["sleep","Sommeil","Heures dormies"],["water","Hydratation","Eau bue"],["steps","Pas","Pas du jour"],["act","Activité","Minutes de sport"],["kcal","Calories","Calories mangées"],["prot","Protéines","Protéines mangées"]];
+const gVis=()=>Object.assign({sleep:true,water:true,steps:true,act:true,kcal:false,prot:false},S.gvis||{});
+const CGI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>';
+function renderGoals(){const v=gVis(),k=today(),g=S.goals;document.querySelectorAll("#goals [data-g]").forEach(el=>el.hidden=!v[el.dataset.g]);
+ const ml=S.meals[k]||[],eat=ml.reduce((a,x)=>a+x.kcal,0),pr=ml.reduce((a,x)=>a+(x.p||0),0),pg=Math.round(macroGoals().p);
+ $("v-kcal").textContent=nf(eat);$("t-kcal").textContent=nf(g.kcal)+" kcal";$("b-kcal").style.width=pct(eat,g.kcal);
+ $("v-prot").textContent=nf(pr)+" g";$("t-prot").textContent=pg+" g";$("b-prot").style.width=pct(pr,pg);
+ const cv=(S.cval||{})[k]||{},open=[...document.querySelectorAll("#cgoals .gh[aria-expanded=true]")].map(b=>b.getAttribute("aria-controls"));
+ $("cgoals").innerHTML=(S.cgoals||[]).map(c=>{const val=+cv[c.id]||0,u=c.u?" "+esc(c.u):"",op=open.includes("gp-c"+c.id);return `<div class="goal"><button class="gh" aria-expanded="${op}" aria-controls="gp-c${c.id}"><span class="ico" style="background:var(--track);color:var(--ink)">${CGI}</span><span class="gm"><span class="gt"><span>${esc(c.n)}</span><span class="gv"><b>${nf(val,1)}${u}</b> / ${nf(c.t,1)}${u}</span></span><span class="bar"><i style="width:${pct(val,c.t)};background:${val>=c.t?"var(--st)":"var(--ink)"}"></i></span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg></button>
+  <div class="gp" id="gp-c${c.id}" ${op?"":"hidden"}><div class="cgctl"><button class="alt" data-cg="${c.id}" data-d="-1" aria-label="Moins 1">−1</button><input type="text" inputmode="decimal" data-cgi="${c.id}" value="${nf(val,1)}" aria-label="${esc(c.n)} aujourd'hui"><button data-cg="${c.id}" data-d="1" aria-label="Plus 1">+1</button></div></div></div>`}).join("");
+ $("gEmpty").hidden=Object.values(v).some(Boolean)||(S.cgoals||[]).length>0}
+const setCg=(id,val)=>{const k=today();S.cval=S.cval||{};S.cval[k]=S.cval[k]||{};S.cval[k][id]=Math.max(0,Math.round(val*10)/10);save();renderGoals()};
+$("goals").addEventListener("click",e=>{const b=e.target.closest("[data-cg]");if(!b)return;const k=today(),cur=+(((S.cval||{})[k]||{})[b.dataset.cg])||0;setCg(b.dataset.cg,cur+ +b.dataset.d)});
+$("goals").addEventListener("change",e=>{const i=e.target.closest("[data-cgi]");if(!i)return;const v=parseFloat(String(i.value).replace(",","."));if(v>=0)setCg(i.dataset.cgi,v);else renderGoals()});
+const IDEAS=[["Pompes",50,""],["Méditation",10,"min"],["Lecture",20,"pages"],["Fruits et légumes",5,"portions"],["Étirements",10,"min"],["Abdos",100,""]];
+function renderGS(){const v=gVis();
+ $("gsList").innerHTML=GDEF.map(([id,n,d])=>`<div class="gsr"><span class="t">${n}<small>${d}</small></span><button class="sw" role="switch" aria-checked="${!!v[id]}" aria-label="Afficher ${n}" data-gv="${id}"></button></div>`).join("")
+  +(S.cgoals||[]).map(c=>`<div class="gsr"><span class="t">${esc(c.n)}<small>Objectif : ${nf(c.t,1)}${c.u?" "+esc(c.u):""} par jour</small></span><button class="x" data-gdel="${c.id}" aria-label="Supprimer ${esc(c.n)}">×</button></div>`).join("");
+ $("gsIdeas").innerHTML=IDEAS.map((x,i)=>`<button class="alt" type="button" data-idea="${i}">${x[0]} · ${x[1]}${x[2]?" "+x[2]:""}</button>`).join("")}
+const openGS=()=>{renderGS();$("gsheet").hidden=false;document.body.style.overflow="hidden"};const closeGS=()=>{$("gsheet").hidden=true;document.body.style.overflow=""};
+$("gEdit").onclick=openGS;$("gsX").onclick=closeGS;
+$("gsheet").addEventListener("click",e=>{if(e.target.id==="gsheet")return closeGS();const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+ if(d.gv){const v=gVis();v[d.gv]=!v[d.gv];S.gvis=v;save();renderGS();renderGoals()}
+ else if(d.gdel){const c=(S.cgoals||[]).find(x=>x.id==d.gdel);if(!c)return;askConfirm("Supprimer « "+c.n+" » ?","Cet objectif disparaîtra de ton accueil.",()=>{S.cgoals=S.cgoals.filter(x=>x!==c);save();renderGS();renderGoals()})}
+ else if(d.idea){const x=IDEAS[+d.idea];$("gsN").value=x[0];$("gsV").value=x[1];$("gsU").value=x[2];$("gsN").focus()}});
+$("gsForm").addEventListener("submit",e=>{e.preventDefault();const n=$("gsN").value.trim().slice(0,30),t=parseFloat($("gsV").value.replace(",",".")),u=$("gsU").value.trim().slice(0,12);
+ if(!n||!(t>0)){toast("Donne un nom et un objectif supérieur à 0");return}if((S.cgoals||[]).length>=12){toast("12 objectifs personnalisés maximum");return}
+ S.cgoals=[...(S.cgoals||[]),{id:Date.now(),n,t:Math.round(t*10)/10,u}];save();$("gsN").value="";$("gsV").value="";$("gsU").value="";renderGS();renderGoals();toast("« "+n+" » ajouté à tes objectifs du jour")});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("gsheet").hidden)closeGS()});
 /* toast / undo */
 let undoFn=null,toastT;
 const toast=(m,fn)=>{$("toastMsg").textContent=m;undoFn=fn;$("undo").style.display=fn?"":"none";$("toast").classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>$("toast").classList.remove("on"),5000)};
@@ -543,6 +591,7 @@ function renderHome(){
  $("vWater").textContent=nf(wl,2)+" L";$("tWater").textContent=nf(g.waterL,2)+" L";$("bWater").style.width=pct(wl,g.waterL);
  $("vSteps").textContent=nf(st);$("tSteps").textContent=nf(g.steps);$("bSteps").style.width=pct(st,g.steps);
  $("vAct").textContent=m+" min";$("tAct").textContent=g.min+" min";$("bAct").style.width=pct(m,g.min);
+ try{renderGoals()}catch(e){}
  if(S.sleep[k]!=null&&document.activeElement!==$("sleepIn"))$("sleepIn").value=S.sleep[k];
  if(document.activeElement!==$("stepsIn"))$("stepsIn").value=st||"";
  /* entraînement */
