@@ -254,6 +254,7 @@ body:has(#muscu.on #muEd:not([hidden])) .toast{bottom:calc(max(8px,calc(env(safe
 .rings{display:flex;align-items:center;gap:16px;padding:14px 4px 10px;border-bottom:1px solid var(--line)}.rings svg{width:92px;height:92px;flex:none}
 .rings .rt b{display:block;font-size:22px;font-weight:800;line-height:1.1}.rings .rt small{color:var(--mute);font-size:14px}
 .rings .rl{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px;font-size:13px;font-weight:700;color:var(--mute)}.rings .rl i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+.femnote{margin:-4px 0 14px;padding:10px 12px;border-radius:14px;background:light-dark(#fdeef4,#3a1b28);color:light-dark(#8a2752,#f3b6cf);font-size:14px;line-height:1.45}
 @media(max-width:420px){.gp{padding-left:0}.nut .side b{font-size:20px}nav a{font-size:11px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style></head><body>
@@ -385,6 +386,7 @@ body:has(#muscu.on #muEd:not([hidden])) .toast{bottom:calc(max(8px,calc(env(safe
  <div class="seg" id="ncMode" style="margin:16px 0"><button data-m="auto">Calcul automatique</button><button data-m="manual">Je choisis</button></div>
  <div id="ncAuto">
   <label>Sexe</label><div class="seg" id="ncSex" style="margin:4px 0 12px"><button data-s="h">Homme</button><button data-s="f">Femme</button></div>
+  <p class="femnote" id="ncFem" hidden>🌸 Pendant les règles, le poids peut varier de 0,5 à 2 kg, surtout à cause de la rétention d'eau. C'est normal et temporaire : ne t'inquiète pas, regarde plutôt l'évolution sur plusieurs semaines.</p>
   <div class="row trio"><div><label for="ncAge">Âge</label><input id="ncAge" type="number" min="14" max="99" inputmode="numeric"></div><div><label for="ncCm">Taille (cm)</label><input id="ncCm" type="number" min="120" max="230" inputmode="numeric"></div><div><label for="ncKg">Poids (kg)</label><input id="ncKg" type="number" min="30" max="300" step="0.1" inputmode="decimal"></div></div>
   <label for="ncAct" style="margin-top:12px">Activité au quotidien (sport compris)</label><select id="ncAct"><option value="1.2">Sédentaire : peu ou pas de sport</option><option value="1.375">Légère : 1 à 3 séances par semaine</option><option value="1.55">Modérée : 3 à 5 séances par semaine</option><option value="1.725">Intense : 6 à 7 séances par semaine</option><option value="1.9">Très intense : travail physique et sport</option></select>
   <label style="margin-top:12px">Objectif</label><div class="mchips" id="ncGoal"><button data-g="auto">Auto (selon mon objectif de poids)</button><button data-g="cut">Sèche</button><button data-g="keep">Maintien</button><button data-g="bulk">Prise de masse</button></div>
@@ -505,7 +507,7 @@ function openCal(){const n=S.nut||{};cf={mode:n.mode||"auto",sex:n.sex||"",age:n
 const closeCal=()=>{$("csheet").hidden=true;document.body.style.overflow=""};
 function readCal(){cf.age=Math.round(+$("ncAge").value)||"";cf.cm=Math.round(+$("ncCm").value)||"";cf.kg=+(+$("ncKg").value).toFixed(1)||"";cf.act=$("ncAct").value}
 function drawCal(){const on=(sel,attr,v)=>document.querySelectorAll(sel+" button").forEach(b=>{b.classList.toggle("on",b.dataset[attr]===v);b.setAttribute("aria-pressed",b.dataset[attr]===v)});
- on("#ncMode","m",cf.mode);on("#ncSex","s",cf.sex);on("#ncGoal","g",cf.goal);$("ncAuto").hidden=cf.mode!=="auto";$("ncMan").hidden=cf.mode!=="manual";
+ on("#ncMode","m",cf.mode);on("#ncSex","s",cf.sex);$("ncFem").hidden=cf.sex!=="f";on("#ncGoal","g",cf.goal);$("ncAuto").hidden=cf.mode!=="auto";$("ncMan").hidden=cf.mode!=="manual";
  if(cf.mode!=="auto")return;const r=calcNut({...cf},cf.kg);
  $("ncRes").innerHTML=r?`<span class="gpill ${GL[r.goal][1]}">${GL[r.goal][0]}</span><b class="k">${nf(r.kcal)} kcal / jour</b><p>Métabolisme de base ${nf(r.bmr)} kcal · maintien ${nf(r.tdee)} kcal${r.goal==="cut"?" · −20 % pour la sèche":r.goal==="bulk"?" · +10 % pour la prise de masse":""}</p><div class="cmac"><div><b>${r.p} g</b><small>protéines</small></div><div><b>${r.c} g</b><small>glucides</small></div><div><b>${r.l} g</b><small>lipides</small></div></div>`:`<p style="margin:0">Choisis ton sexe et remplis âge, taille et poids pour voir le résultat.</p>`}
 ["ncAge","ncCm","ncKg","ncAct"].forEach(id=>$(id).addEventListener("input",()=>{readCal();drawCal()}));
