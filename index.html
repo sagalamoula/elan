@@ -23,6 +23,7 @@
 --hot:#15803d;--hot2:light-dark(#e2f5e7,#133222);--sl:#6b5cff;--sl2:light-dark(#efedff,#24204a);--wa:#0b9bc0;--wa2:light-dark(#e3f6fb,#0f2d36);--st:light-dark(#0f8a80,#2bb3a6);--st2:light-dark(#dff5f2,#0f2e2b);--ac:light-dark(#b88a00,#e3b81a);--ac2:light-dark(#fdf6d4,#3a320c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip;padding-bottom:96px}
 h1{font-size:clamp(32px,8vw,42px);font-weight:800;line-height:1.05;letter-spacing:-.02em;margin:2px 0 0}
 h2{font-size:22px;font-weight:800;line-height:1.15;margin:0 0 12px;letter-spacing:-.01em}
@@ -233,6 +234,12 @@ textarea{font:13px/1.4 ui-monospace,monospace;resize:vertical}
 .nc-top{display:flex;align-items:center;gap:12px}.nc-top>div{flex:1}.nc-top h3{margin:0;font-size:20px;font-weight:800}.nc-top p{margin:2px 0 0;color:var(--mute);font-size:14px}
 .gpill{display:inline-block;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:800;margin-bottom:4px}.g-cut{background:var(--wa2);color:var(--wa)}.g-keep{background:var(--track);color:var(--ink)}.g-bulk{background:var(--hot2);color:var(--hot)}
 .qgoal{display:flex;gap:6px;margin-top:14px}.qgoal button{flex:1;font-size:13px;min-height:42px;padding:6px 4px;background:var(--track);color:var(--ink)}.qgoal button.on{background:var(--ink);color:var(--bg)}
+.scanb{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;margin:16px 0 4px;min-height:54px;border-radius:999px}.scanb svg{width:24px;height:24px}
+.scanbox{position:relative;border-radius:22px;overflow:hidden;background:#000;aspect-ratio:4/3;margin-top:14px}.scanbox video{width:100%;height:100%;object-fit:cover;display:block}
+.scanframe{position:absolute;inset:28% 9%;border:3px solid #fff;border-radius:16px;box-shadow:0 0 0 999px rgba(0,0,0,.35);overflow:hidden}
+.scanframe i{position:absolute;left:6%;right:6%;top:50%;height:2px;background:#ff3b30;box-shadow:0 0 8px #ff3b30;animation:scl 1.6s ease-in-out infinite alternate}
+@keyframes scl{from{top:12%}to{top:88%}}@media(prefers-reduced-motion:reduce){.scanframe i{animation:none}}
+.lhead{font-size:13px;font-weight:800;color:var(--mute);padding:14px 0 2px;list-style:none}
 @media(max-width:420px){.gp{padding-left:0}.nut .side b{font-size:20px}nav a{font-size:11px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style></head><body>
@@ -592,29 +599,71 @@ $("journal").addEventListener("click",e=>{const a=e.target.closest("[data-addm]"
 const autoMeal=()=>{const h=new Date().getHours();return h<10?"Petit-déjeuner":h<15?"Déjeuner":h<18?"Collation":"Dîner"};
 $("fab").onclick=()=>openFood(autoMeal());
 function openFood(meal){fs={meal,step:"list",q:""};$("fsheet").hidden=false;document.body.style.overflow="hidden";renderFood();setTimeout(()=>{const q=$("fQ");if(q)q.focus()},60)}
-const closeFood=()=>{$("fsheet").hidden=true;document.body.style.overflow="";fs=null};
-$("fX").onclick=closeFood;$("fBack").onclick=()=>{fs.step="list";renderFood()};
+const closeFood=()=>{stopCamera();$("fsheet").hidden=true;document.body.style.overflow="";fs=null};
+$("fX").onclick=closeFood;$("fBack").onclick=()=>{stopCamera();fs.step="list";renderFood()};
 const mealChips=()=>`<label>Repas</label><div class="mchips">${MEALS.map(m=>`<button class="${m[0]===fs.meal?"on":""}" data-meal="${m[0]}">${m[0]}</button>`).join("")}</div>`;
 const SRCH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>';
 function renderFood(){const B=$("fBody");$("fBack").hidden=fs.step==="list";$("fSub").textContent=(nDay===today()?"":dayLbl(nDay)+" · ")+fs.meal;
  if(fs.step==="list"){$("fT").textContent="Ajouter un aliment";
-  B.innerHTML=`<label class="search">${SRCH}<input id="fQ" placeholder="Rechercher un aliment…" autocomplete="off" aria-label="Rechercher un aliment" value="${esc(fs.q)}"></label><ul class="shl" id="fL"></ul><button class="manual" data-step="manual">Saisir un aliment à la main</button>`;listFood();return}
+  B.innerHTML=`<button class="scanb" data-step="scan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2M7 8v8M10 8v8M13 8v8M16 8v8"/></svg>Scanner un code-barres</button><label class="search">${SRCH}<input id="fQ" placeholder="Rechercher un aliment…" autocomplete="off" aria-label="Rechercher un aliment" value="${esc(fs.q)}"></label><ul class="shl" id="fL"></ul><button class="manual" data-step="manual">Saisir un aliment à la main</button>`;listFood();return}
+ if(fs.step==="scan"){$("fT").textContent="Scanner";
+  B.innerHTML=`<div class="scanbox"><video id="scVid" playsinline muted></video><div class="scanframe"><i></i></div></div><p class="note" id="scMsg" style="text-align:center">Vise le code-barres de l'emballage, bien à plat et éclairé.</p>
+  <div class="row" style="margin-top:12px"><div><label for="scCode">Ou tape le code-barres</label><input id="scCode" inputmode="numeric" maxlength="14" autocomplete="off" placeholder="ex. 3017620422003"></div><button data-scgo="1">Chercher</button></div>`;startCamera();return}
+ if(fs.step==="loading"){$("fT").textContent="Recherche…";B.innerHTML=`<div class="fd" style="padding:40px 0"><h3>Recherche du produit</h3><p>Sur Open Food Facts…</p></div>`;return}
  if(fs.step==="detail"){const f=fs.food,q=fs.qty;$("fT").textContent="Quantité";
   B.innerHTML=`<div class="fd"><h3>${esc(f[0])}</h3><p>1 portion = ${esc(f[1])}</p></div><div class="qty"><button data-q="-0.5" aria-label="Moins">−</button><b>${nf(q,1)}</b><button data-q="0.5" aria-label="Plus">+</button></div>
   <div class="fmac"><div><b>${nf(f[2]*q)}</b><small>kcal</small></div><div><b>${nf(f[3]*q,1)}</b><small>glucides</small></div><div><b>${nf(f[4]*q,1)}</b><small>protéines</small></div><div><b>${nf(f[5]*q,1)}</b><small>lipides</small></div></div>${mealChips()}<button style="width:100%" data-add="1">Ajouter au ${esc(fs.meal.toLowerCase())}</button>`;return}
  $("fT").textContent="Saisie manuelle";
  B.innerHTML=`<form id="fMan"><label for="fmN">Aliment ou plat</label><input id="fmN" maxlength="50" required value="${esc(fs.q)}"><div class="row trio" style="margin-top:10px"><div><label for="fmK">Calories</label><input id="fmK" type="number" min="0" max="5000" required inputmode="numeric"></div><div><label for="fmC">Glucides (g)</label><input id="fmC" type="number" min="0" step="0.1" inputmode="decimal"></div></div><div class="row trio" style="margin:10px 0 14px"><div><label for="fmP">Protéines (g)</label><input id="fmP" type="number" min="0" step="0.1" inputmode="decimal"></div><div><label for="fmL">Lipides (g)</label><input id="fmL" type="number" min="0" step="0.1" inputmode="decimal"></div></div>${mealChips()}<button style="width:100%" type="submit">Ajouter</button></form>`}
-function listFood(){const q=nrm(fs.q),L=FOODS.filter(f=>!q||nrm(f[0]).includes(q));
- $("fL").innerHTML=L.map(f=>`<li><button data-food="${FOODS.indexOf(f)}"><span style="flex:1">${esc(f[0])}<small>${esc(f[1])}</small></span><b style="white-space:nowrap">${f[2]} kcal</b></button></li>`).join("")||`<li class="empty">Pas trouvé. Utilise la saisie manuelle juste en dessous.</li>`}
+function listFood(){const q=nrm(fs.q),L=FOODS.filter(f=>!q||nrm(f[0]).includes(q)),my=(S.myFoods||[]).map((x,i)=>({x,i})).filter(o=>!q||nrm(o.x.f[0]).includes(q));
+ $("fL").innerHTML=(my.length?`<li class="lhead">Mes produits scannés</li>`+my.map(o=>`<li><button data-my="${o.i}"><span style="flex:1">${esc(o.x.f[0])}<small>${esc(o.x.f[1])}</small></span><b style="white-space:nowrap">${esc(o.x.f[2])} kcal</b></button></li>`).join("")+(L.length?`<li class="lhead">Tous les aliments</li>`:""):"")+L.map(f=>`<li><button data-food="${FOODS.indexOf(f)}"><span style="flex:1">${esc(f[0])}<small>${esc(f[1])}</small></span><b style="white-space:nowrap">${f[2]} kcal</b></button></li>`).join("")||(my.length?"":`<li class="empty">Pas trouvé. Scanne le code-barres ou utilise la saisie manuelle.</li>`)}
 const pushMeal=o=>{const k=nDay;(S.meals[k]=S.meals[k]||[]).push({id:Date.now(),mo:fs.meal,...o});save();render();closeFood();toast(o.n+" ajouté")};
 $("fsheet").addEventListener("input",e=>{if(e.target.id==="fQ"){fs.q=e.target.value;listFood()}});
 $("fsheet").addEventListener("click",e=>{if(e.target.id==="fsheet")return closeFood();const t=e.target.closest("button");if(!t||!fs)return;const d=t.dataset;
- if(d.food){fs.food=FOODS[d.food];fs.qty=1;fs.step="detail";renderFood()}
- else if(d.step){fs.step="manual";renderFood();$("fmN").focus()}
+ if(d.my){const m=(S.myFoods||[])[+d.my];if(m){fs.food=m.f;fs.qty=1;fs.step="detail";renderFood()}}
+ else if(d.food){fs.food=FOODS[d.food];fs.qty=1;fs.step="detail";renderFood()}
+ else if(d.scgo){lookupCode($("scCode").value)}
+ else if(d.step){fs.step=d.step;if(d.step==="manual")fs.pref=null;renderFood();if(d.step==="manual")$("fmN").focus()}
  else if(d.q){fs.qty=Math.max(.5,Math.min(20,fs.qty+ +d.q));renderFood()}
  else if(d.meal){e.preventDefault();fs.meal=d.meal;document.querySelectorAll(".mchips button").forEach(b=>b.classList.toggle("on",b.dataset.meal===fs.meal));const a=document.querySelector("[data-add]");if(a)a.textContent="Ajouter au "+fs.meal.toLowerCase();$("fSub").textContent=(nDay===today()?"":dayLbl(nDay)+" · ")+fs.meal}
  else if(d.add){const f=fs.food,q=fs.qty,r=x=>Math.round(x*10)/10;pushMeal({n:f[0],q:(q===1?"":nf(q,1)+" × ")+f[1],kcal:Math.round(f[2]*q),c:r(f[3]*q),p:r(f[4]*q),l:r(f[5]*q)})}});
-$("fsheet").addEventListener("submit",e=>{e.preventDefault();const v=id=>Math.max(0,Math.round((+$(id).value||0)*10)/10),n=$("fmN").value.trim().slice(0,50);if(!n)return;pushMeal({n,q:"",kcal:Math.round(v("fmK")),c:v("fmC"),p:v("fmP"),l:v("fmL")})});
+$("fsheet").addEventListener("submit",e=>{e.preventDefault();const v=id=>Math.max(0,Math.round((+$(id).value||0)*10)/10),n=$("fmN").value.trim().slice(0,50);if(!n)return;const o={n,q:"",kcal:Math.round(v("fmK")),c:v("fmC"),p:v("fmP"),l:v("fmL")};
+ if(fs.pref&&fs.pref.code){const code=fs.pref.code;S.myFoods=(S.myFoods||[]).filter(x=>x.code!==code);S.myFoods.unshift({code,f:[n,"1 portion",o.kcal,o.c,o.p,o.l]});S.myFoods=S.myFoods.slice(0,60)}pushMeal(o)});
+$("fsheet").addEventListener("keydown",e=>{if(e.target.id==="scCode"&&e.key==="Enter"){e.preventDefault();lookupCode(e.target.value)}});
+/* scan du code-barres */
+let zxR=null,scanBusy=false,scanT=null,scanStream=null;
+const loadZX=()=>window.ZXing?Promise.resolve():new Promise((ok,ko)=>{const t=document.createElement("script");t.src="vendor/zxing-0.21.3.min.js";t.onload=ok;t.onerror=ko;document.head.appendChild(t)});
+function gotCode(txt){if(scanBusy)return;scanBusy=true;try{navigator.vibrate&&navigator.vibrate(80)}catch(x){}try{beep(1200,.12)}catch(x){}stopCamera();lookupCode(txt)}
+async function startCamera(){scanBusy=false;const v=$("scVid"),msg=$("scMsg");if(!v)return;
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){msg.textContent="Caméra indisponible ici : tape le code-barres ci-dessous.";return}
+ try{const st=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:"environment"},width:{ideal:1280},height:{ideal:720}}});
+  if(!fs||fs.step!=="scan"||!document.body.contains(v)){st.getTracks().forEach(t=>t.stop());return}
+  scanStream=st;v.srcObject=st;await v.play().catch(()=>{});
+  let native=null;try{if("BarcodeDetector" in window){const f=await BarcodeDetector.getSupportedFormats();if(f.includes("ean_13"))native=new BarcodeDetector({formats:["ean_13","ean_8","upc_a","upc_e"]})}}catch(x){}
+  if(!native){await loadZX();const H=new Map();H.set(ZXing.DecodeHintType.POSSIBLE_FORMATS,[ZXing.BarcodeFormat.EAN_13,ZXing.BarcodeFormat.EAN_8,ZXing.BarcodeFormat.UPC_A,ZXing.BarcodeFormat.UPC_E]);H.set(ZXing.DecodeHintType.TRY_HARDER,true);zxR=new ZXing.MultiFormatReader();zxR.setHints(H)}
+  const cv=document.createElement("canvas"),cx=cv.getContext("2d",{willReadFrequently:true});let busy=false;
+  scanT=setInterval(async()=>{if(busy||scanBusy||!v.videoWidth)return;busy=true;try{
+   if(native){const r=await native.detect(v);if(r&&r[0])gotCode(r[0].rawValue)}
+   else{const w=v.videoWidth,h=v.videoHeight,cw=Math.round(w*.9),ch=Math.round(h*.6);cv.width=cw;cv.height=ch;cx.drawImage(v,(w-cw)/2,(h-ch)/2,cw,ch,0,0,cw,ch);
+    try{const r=zxR.decode(new ZXing.BinaryBitmap(new ZXing.HybridBinarizer(new ZXing.HTMLCanvasElementLuminanceSource(cv))));if(r)gotCode(r.getText())}catch(e){}}
+  }catch(e){}busy=false},250)}
+ catch(e){if(msg)msg.textContent=e&&e.name==="NotAllowedError"?"Accès à la caméra refusé. Autorise-le dans les réglages de l'iPhone, ou tape le code-barres ci-dessous.":"Impossible d'ouvrir la caméra : tape le code-barres ci-dessous."}}
+function stopCamera(){clearInterval(scanT);scanT=null;try{zxR&&zxR.reset&&zxR.reset()}catch(e){}zxR=null;if(scanStream){try{scanStream.getTracks().forEach(t=>t.stop())}catch(e){}scanStream=null}const v=$("scVid");if(v)v.srcObject=null}
+async function lookupCode(raw){const code=String(raw||"").replace(/\D/g,"");if(code.length<8){toast("Code-barres incomplet : 8 à 14 chiffres");return}
+ stopCamera();const mine=(S.myFoods||[]).find(x=>x.code===code);if(mine){fs.food=mine.f;fs.qty=1;fs.step="detail";renderFood();return}
+ fs.step="loading";renderFood();
+ try{const r=await fetch("https://world.openfoodfacts.org/api/v2/product/"+code+".json?fields=product_name,product_name_fr,brands,serving_size,serving_quantity,nutriments");const d=await r.json();
+  if(!fs||fs.step!=="loading")return;
+  if(d.status!==1||!d.product){fs.pref={code};fs.q="";fs.step="manual";renderFood();toast("Produit inconnu : entre les valeurs de l'étiquette");return}
+  const p=d.product,n=p.nutriments||{},num=x=>{x=parseFloat(x);return isFinite(x)?x:null};
+  let k=num(n["energy-kcal_100g"]);if(k==null&&num(n.energy_100g)!=null)k=num(n.energy_100g)/4.184;
+  const name=String(p.product_name_fr||p.product_name||"Produit "+code).trim(),br=String(p.brands||"").split(",")[0].trim(),full=((br&&!name.toLowerCase().includes(br.toLowerCase())?br+" ":"")+name).slice(0,60);
+  if(k==null||k>950){fs.pref={code};fs.q=full;fs.step="manual";renderFood();toast("Valeurs manquantes : complète avec l'étiquette");return}
+  const c=num(n.carbohydrates_100g)||0,pr=num(n.proteins_100g)||0,l=num(n.fat_100g)||0,sq=num(p.serving_quantity),ok=sq&&sq>0&&sq<=2000,g=ok?sq:100,R=x=>Math.round(x*10)/10;
+  const f=[full,ok?String(p.serving_size||sq+" g").slice(0,30):"100 g",Math.round(k*g/100),R(c*g/100),R(pr*g/100),R(l*g/100)];
+  S.myFoods=(S.myFoods||[]).filter(x=>x.code!==code);S.myFoods.unshift({code,f});S.myFoods=S.myFoods.slice(0,60);save();
+  fs.food=f;fs.qty=1;fs.step="detail";renderFood()}
+ catch(e){if(fs&&fs.step==="loading"){fs.step="scan";renderFood();toast("Pas de connexion : réessaie, ou tape le code")}}}
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("fsheet").hidden)closeFood()});
 /* planning */
 const DAYS=[1,2,3,4,5,6,0],DN=["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"];
