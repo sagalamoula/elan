@@ -217,6 +217,7 @@ textarea{font:13px/1.4 ui-monospace,monospace;resize:vertical}
 .hhero .plan{color:#fff;border-color:rgba(255,255,255,.9);background:rgba(255,255,255,.12)}
 .mhero{background:linear-gradient(180deg,#dcc4ff 0%,#a173f2 40%,#7046cc 70%,var(--bg) 100%);padding-top:calc(30px + env(safe-area-inset-top));padding-bottom:56px}
 .mhero h1{color:#fff;font-size:clamp(36px,9vw,46px)}.msub{margin:6px 0 0;color:rgba(255,255,255,.92);font-weight:600}
+.hright{display:flex;align-items:flex-start;gap:10px;flex:none}.beta{margin:2px 0 0;max-width:108px;text-align:right;font-size:11px;line-height:1.3;color:rgba(255,255,255,.9)}.beta b{display:table;margin:0 0 4px auto;background:rgba(255,255,255,.25);border-radius:999px;padding:2px 8px;font-size:11px;font-weight:800;letter-spacing:.02em}
 .hhead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}
 .bdg{background:none;color:var(--ink);border-radius:18px;padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-size:13px;font-weight:700;line-height:1.2;min-height:0}
@@ -258,7 +259,7 @@ body:has(#muscu.on #muEd:not([hidden])) .toast{bottom:calc(max(8px,calc(env(safe
 </style></head><body>
 <main>
 <section id="jour">
- <div class="nhero hhero"><div class="hhead"><div><p class="date" id="date"></p><h1 id="hello">Bonjour</h1></div><button class="rb dk" id="themeBtn" aria-label="Passer en mode sombre"></button></div>
+ <div class="nhero hhero"><div class="hhead"><div><p class="date" id="date"></p><h1 id="hello">Bonjour</h1></div><div class="hright"><p class="beta"><b>Version bêta</b>Ne reflète pas la version finale</p><button class="rb dk" id="themeBtn" aria-label="Passer en mode sombre"></button></div></div>
  <button class="plan" id="planBtn"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/></svg>Planifier mes séances</button></div>
  <div class="lblrow"><p class="lbl" style="margin-top:4px">Objectifs du jour</p><button class="link2" id="gEdit">Modifier</button></div>
  <div class="card" style="padding-block:4px" id="goals">
