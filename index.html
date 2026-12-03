@@ -159,7 +159,16 @@ nav a svg{display:block;margin:0 auto 2px;width:25px;height:25px}nav a.on{color:
 .shl{list-style:none;margin:8px 0 0;padding:0}
 .shl button{display:flex;align-items:center;gap:14px;width:100%;background:none;color:var(--ink);text-align:left;padding:10px 0;border-radius:0;border-bottom:1px solid var(--line);font-weight:600;font-size:17px}
 .shl small{display:block;color:var(--mute);font-weight:500;font-size:14px}.shl .xico{width:48px;height:48px;border-radius:14px}
-@media(max-width:370px){.sg{grid-template-columns:32px minmax(0,1fr) minmax(0,1fr) 66px 30px;gap:4px}.num{width:32px;height:32px;min-height:32px}}
+/* tableau des séries : plus fin et rectangulaire */
+.sg{grid-template-columns:30px minmax(0,1fr) minmax(0,1fr) 72px 30px;gap:8px;margin-bottom:6px}
+.sg.sh span,.rh{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border-radius:8px;padding:5px 0}
+.sg .num{width:28px;height:28px;min-height:28px;font-size:13px;font-weight:600}
+.sg input{min-height:40px;padding:5px 2px;border:1.5px solid var(--line);border-radius:10px;font-size:16px;font-weight:600}
+.sg select,.rc{min-height:40px;padding:5px 2px;border-radius:10px;font-size:15px;font-weight:600}
+.sg .tr svg{width:20px;height:20px}
+.adds{padding:4px 0;font-size:15px}.adds span{width:30px;height:30px;font-size:17px}
+.exc{padding:12px 12px 8px}
+@media(max-width:370px){.sg{grid-template-columns:28px minmax(0,1fr) minmax(0,1fr) 64px 26px;gap:5px}.num{width:32px;height:32px;min-height:32px}}
 @media(prefers-reduced-motion:reduce){.sheet{animation:none}}
 .nhero{margin:calc(-22px - env(safe-area-inset-top)) -16px 0;padding:calc(18px + env(safe-area-inset-top)) 16px 36px;color:#fff;background:linear-gradient(180deg,#4fd27e 0%,#16a34a 38%,#0e3b22 78%,var(--bg) 100%)}
 .dnav{display:flex;align-items:center;justify-content:space-between;gap:10px}.dnav b{font-weight:800;font-size:17px;text-align:center}
