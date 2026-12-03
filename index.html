@@ -255,14 +255,11 @@ body:has(#muscu.on #muEd:not([hidden])) .toast{bottom:calc(max(8px,calc(env(safe
 .rings .rt b{display:block;font-size:22px;font-weight:800;line-height:1.1}.rings .rt small{color:var(--mute);font-size:14px}
 .rings .rl{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px;font-size:13px;font-weight:700;color:var(--mute)}.rings .rl i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
 .femnote{margin:-4px 0 14px;padding:10px 12px;border-radius:14px;background:light-dark(#fdeef4,#3a1b28);color:light-dark(#8a2752,#f3b6cf);font-size:14px;line-height:1.45}
-/* couleurs et contours */
-.tint{border:2px solid color-mix(in srgb,var(--c) 58%,transparent)!important;background:linear-gradient(170deg,color-mix(in srgb,var(--c) 17%,var(--card)) 0%,color-mix(in srgb,var(--c) 4%,var(--card)) 70%)!important;box-shadow:0 10px 26px -8px color-mix(in srgb,var(--c) 38%,transparent),0 2px 6px rgba(0,0,0,.04)}
-.lbl.dot{color:color-mix(in srgb,var(--c) 78%,var(--ink));font-weight:800}
-.lbl.dot::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:9px;vertical-align:1px;box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 22%,transparent)}
-.bar{height:10px}.bar i{box-shadow:inset 0 2px 0 rgba(255,255,255,.35),inset 0 -2px 0 rgba(0,0,0,.08)}
-.ico,.xico,.mico{box-shadow:inset 0 0 0 2px color-mix(in srgb,currentColor 32%,transparent)}
-button{background-image:linear-gradient(180deg,rgba(255,255,255,.16),rgba(0,0,0,.05))}
-.goal+.goal,.goal:not([hidden])~.goal:not([hidden]){border-top-color:color-mix(in srgb,var(--c,var(--line)) 22%,var(--line))}
+/* couleurs et contours (sobre) */
+.tint{border:1px solid color-mix(in srgb,var(--c) 26%,var(--line))!important;background:var(--card)!important;box-shadow:0 1px 2px rgba(16,24,40,.04),0 4px 14px rgba(16,24,40,.04)}
+:root[data-theme=dark] .tint{box-shadow:none}
+.lbl.dot{color:var(--mute);font-weight:700}
+.lbl.dot::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin-right:9px;vertical-align:2px}
 @media(max-width:420px){.gp{padding-left:0}.nut .side b{font-size:20px}nav a{font-size:11px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style></head><body>
