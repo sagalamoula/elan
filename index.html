@@ -255,6 +255,14 @@ body:has(#muscu.on #muEd:not([hidden])) .toast{bottom:calc(max(8px,calc(env(safe
 .rings .rt b{display:block;font-size:22px;font-weight:800;line-height:1.1}.rings .rt small{color:var(--mute);font-size:14px}
 .rings .rl{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px;font-size:13px;font-weight:700;color:var(--mute)}.rings .rl i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
 .femnote{margin:-4px 0 14px;padding:10px 12px;border-radius:14px;background:light-dark(#fdeef4,#3a1b28);color:light-dark(#8a2752,#f3b6cf);font-size:14px;line-height:1.45}
+/* couleurs et contours */
+.tint{border:2px solid color-mix(in srgb,var(--c) 58%,transparent)!important;background:linear-gradient(170deg,color-mix(in srgb,var(--c) 17%,var(--card)) 0%,color-mix(in srgb,var(--c) 4%,var(--card)) 70%)!important;box-shadow:0 10px 26px -8px color-mix(in srgb,var(--c) 38%,transparent),0 2px 6px rgba(0,0,0,.04)}
+.lbl.dot{color:color-mix(in srgb,var(--c) 78%,var(--ink));font-weight:800}
+.lbl.dot::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:9px;vertical-align:1px;box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 22%,transparent)}
+.bar{height:10px}.bar i{box-shadow:inset 0 2px 0 rgba(255,255,255,.35),inset 0 -2px 0 rgba(0,0,0,.08)}
+.ico,.xico,.mico{box-shadow:inset 0 0 0 2px color-mix(in srgb,currentColor 32%,transparent)}
+button{background-image:linear-gradient(180deg,rgba(255,255,255,.16),rgba(0,0,0,.05))}
+.goal+.goal,.goal:not([hidden])~.goal:not([hidden]){border-top-color:color-mix(in srgb,var(--c,var(--line)) 22%,var(--line))}
 @media(max-width:420px){.gp{padding-left:0}.nut .side b{font-size:20px}nav a{font-size:11px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style></head><body>
@@ -262,8 +270,8 @@ body:has(#muscu.on #muEd:not([hidden])) .toast{bottom:calc(max(8px,calc(env(safe
 <section id="jour">
  <div class="nhero hhero"><div class="hhead"><div><p class="date" id="date"></p><h1 id="hello">Bonjour</h1></div><div class="hright"><p class="beta"><b>Version bêta</b>Ne reflète pas la version finale</p><button class="rb dk" id="themeBtn" aria-label="Passer en mode sombre"></button></div></div>
  <button class="plan" id="planBtn"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/></svg>Planifier mes séances</button></div>
- <div class="lblrow"><p class="lbl" style="margin-top:4px">Objectifs du jour</p><button class="link2" id="gEdit">Modifier</button></div>
- <div class="card" style="padding-block:4px" id="goals">
+ <div class="lblrow"><p class="lbl dot" style="margin-top:4px;--c:#2ea7e8">Objectifs du jour</p><button class="link2" id="gEdit">Modifier</button></div>
+ <div class="card tint" style="padding-block:4px;--c:#2ea7e8" id="goals">
   <div class="rings" id="hRings"></div>
   <div class="goal" data-g="sleep"><button class="gh" aria-expanded="false" aria-controls="gp-sleep"><span class="ico" style="background:var(--sl2);color:var(--sl)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></span><span class="gm"><span class="gt"><span>Sommeil</span><span class="gv"><b id="vSleep"></b> / <span id="tSleep"></span></span></span><span class="bar"><i id="bSleep" style="background:var(--sl)"></i></span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg></button>
    <div class="gp" id="gp-sleep" hidden><div class="row"><div><label for="sleepIn">Heures dormies cette nuit</label><input id="sleepIn" type="number" min="0" max="16" step="0.25" inputmode="decimal" placeholder="ex. 7,5"></div><button id="sleepBtn">Enregistrer</button></div></div></div>
@@ -280,10 +288,10 @@ body:has(#muscu.on #muEd:not([hidden])) .toast{bottom:calc(max(8px,calc(env(safe
   <div id="cgoals"></div>
   <p class="empty" id="gEmpty" hidden style="padding:16px 4px">Aucun objectif affiché. Touche « Modifier » pour en ajouter.</p>
  </div>
- <p class="lbl">Entraînement</p>
- <div class="card"><div class="fit" id="fit"></div></div>
- <p class="lbl">Nutrition</p>
- <div class="card">
+ <p class="lbl dot" style="--c:#8b5cf6">Entraînement</p>
+ <div class="card tint" style="--c:#8b5cf6"><div class="fit" id="fit"></div></div>
+ <p class="lbl dot" style="--c:#16a34a">Nutrition</p>
+ <div class="card tint" style="--c:#16a34a">
   <div class="nut"><div class="side"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg><b id="nGoal"></b><small>kcal objectif</small></div>
    <div class="ringw"><svg viewBox="0 0 140 140" id="nRing"></svg><div><b id="nLeft"></b><small id="nLeftL">kcal restantes</small></div></div>
    <div class="side"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 3v18M4.5 3v5a2.5 2.5 0 0 0 5 0V3M17 21V3c-2.5 1.5-3.5 4.5-3.5 8H17"/></svg><b id="nEat"></b><small>kcal mangées</small></div></div>
@@ -291,11 +299,11 @@ body:has(#muscu.on #muEd:not([hidden])) .toast{bottom:calc(max(8px,calc(env(safe
   <div class="macros" id="macros"></div>
   <div class="row" style="margin-top:16px"><button class="alt" onclick="location.hash='repas'">+ Ajouter un repas</button></div>
  </div>
- <p class="lbl" id="bdgLbl">Mes badges</p>
- <div class="card"><p class="note" id="bdgSum" style="margin:0 0 12px"></p><div class="bgrid" id="bdgGrid"></div><button class="alt" id="bdgMore" style="width:100%;margin-top:12px"></button></div>
- <p class="lbl">Ta semaine</p>
- <div class="card"><p class="note" id="weekTot" style="margin-top:0"></p><div class="week" id="week"></div></div>
- <div class="card"><details><summary>Mon profil et mes objectifs</summary>
+ <p class="lbl dot" id="bdgLbl" style="--c:#e0a800">Mes badges</p>
+ <div class="card tint" style="--c:#e0a800"><p class="note" id="bdgSum" style="margin:0 0 12px"></p><div class="bgrid" id="bdgGrid"></div><button class="alt" id="bdgMore" style="width:100%;margin-top:12px"></button></div>
+ <p class="lbl dot" style="--c:#f59e0b">Ta semaine</p>
+ <div class="card tint" style="--c:#f59e0b"><p class="note" id="weekTot" style="margin-top:0"></p><div class="week" id="week"></div></div>
+ <div class="card tint" style="--c:#64748b"><details><summary>Mon profil et mes objectifs</summary>
   <div class="row" style="margin-top:8px"><div><label for="nameIn">Prénom</label><input id="nameIn" maxlength="30" autocomplete="given-name"></div></div>
   <div class="row trio" style="margin-top:10px"><div><label for="gSleep">Sommeil (h)</label><input id="gSleep" type="number" min="4" max="12" step="0.5"></div><div><label for="gWater">Eau (litres)</label><input id="gWater" type="number" min="0.5" max="6" step="0.25"></div><div><label for="gSteps">Pas</label><input id="gSteps" type="number" min="500" step="500"></div></div>
   <div class="row trio" style="margin-top:10px"><div><label for="gMin">Activité (min)</label><input id="gMin" type="number" min="5" step="5"></div><div><label for="gKcal">Calories (kcal)</label><input id="gKcal" type="number" min="1000" max="6000" step="50"></div></div>
@@ -312,11 +320,11 @@ body:has(#muscu.on #muEd:not([hidden])) .toast{bottom:calc(max(8px,calc(env(safe
   <div class="gauge"><div class="gs"><span>Consommé</span><b id="gEat"></b></div><div class="arc"><svg viewBox="0 0 240 210" id="gArc"></svg><div><span id="gLeftL">Restant</span><b id="gLeft"></b><small id="gGoal"></small></div></div><div class="gs"><span>Brûlé</span><b id="gBurn"></b></div></div>
  </div>
  <div class="mtiles" id="mTiles"></div>
- <p class="lbl">Objectif calories</p>
- <div class="card" id="nCal"></div>
- <p class="lbl">Objectif de poids</p>
- <div class="card wgoal" id="wGoal"></div>
- <p class="lbl">Journal alimentaire</p>
+ <p class="lbl dot" style="--c:#16a34a">Objectif calories</p>
+ <div class="card tint" style="--c:#16a34a" id="nCal"></div>
+ <p class="lbl dot" style="--c:#0f8a80">Objectif de poids</p>
+ <div class="card wgoal tint" style="--c:#0f8a80" id="wGoal"></div>
+ <p class="lbl dot" style="--c:#f59e0b">Journal alimentaire</p>
  <div id="journal"></div>
  <p class="note" style="text-align:center">Valeurs nutritionnelles moyennes et approximatives. Ce sont des repères, pas un avis médical.</p>
  <button class="fab" id="fab" aria-label="Ajouter un aliment"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
@@ -332,7 +340,7 @@ body:has(#muscu.on #muEd:not([hidden])) .toast{bottom:calc(max(8px,calc(env(safe
 </section>
 <section id="muscu">
  <div id="muList"><div class="nhero mhero"><h1>Muscu</h1><p class="msub" id="muSub"></p></div><div id="muTop"></div>
-  <div class="card" id="planCard"><h2>Mon planning de la semaine</h2><div id="planRows"></div><p class="note">La séance du jour s'affiche sur l'accueil.</p></div></div>
+  <div class="card tint" style="--c:#8b5cf6" id="planCard"><h2>Mon planning de la semaine</h2><div id="planRows"></div><p class="note">La séance du jour s'affiche sur l'accueil.</p></div></div>
  <div id="muEd" hidden></div>
 </section>
 <section id="minuteur">
@@ -644,7 +652,7 @@ function renderMeals(){renderNutCard();const k=nDay,g=S.goals,ml=S.meals[k]||[],
  const C=2*Math.PI*96,v=Math.max(0,Math.min(1,eat/(g.kcal+burn||1))),arc=(len,col,w)=>`<circle cx="120" cy="118" r="96" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${len} ${C}" transform="rotate(135 120 118)"/>`;
  $("gArc").innerHTML=arc(C*.75,"rgba(255,255,255,.22)",16)+(v>0?arc(C*.75*v,"#fff",16):"");
  const MG=macroGoals(),mg=[["Glucides","c",MG.c,"var(--wa)"],["Protéines","p",MG.p,"var(--hot)"],["Lipides","l",MG.l,"var(--ac)"]];
- $("mTiles").innerHTML=mg.map(([n,f,goal,c])=>{const x=ml.reduce((a,m)=>a+(m[f]||0),0);return `<div><b>${n}</b><span>${nf(x)}/${nf(goal)} g</span><span class="bar"><i style="width:${pct(x,goal)};background:${c}"></i></span></div>`}).join("");
+ $("mTiles").innerHTML=mg.map(([n,f,goal,c])=>{const x=ml.reduce((a,m)=>a+(m[f]||0),0);return `<div class="tint" style="--c:${c}"><b>${n}</b><span>${nf(x)}/${nf(goal)} g</span><span class="bar"><i style="width:${pct(x,goal)};background:${c}"></i></span></div>`}).join("");
  /* objectif de poids */
  const w=S.weights,cur=w.length?w[w.length-1].kg:null,st=w.length?w[0].kg:null,gk=S.goalKg;
  let wh=`<div class="wtop"><div><h3>${cur==null?"Mets à jour ton poids":"Ton poids : "+nf(cur,1)+" kg"}</h3><p>${gk?"Objectif "+nf(gk,1)+" kg"+(cur!=null?" · "+(Math.abs(cur-gk)<.05?"atteint, bravo !":"encore "+nf(Math.abs(cur-gk),1)+" kg"):""):"Fixe un objectif pour suivre ta progression"}</p></div><button class="plus" id="wPlus" aria-label="Mettre à jour mon poids" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>`;
@@ -653,7 +661,7 @@ function renderMeals(){renderNutCard();const k=nDay,g=S.goals,ml=S.meals[k]||[],
  $("wGoal").innerHTML=wh;
  /* journal */
  $("journal").innerHTML=MEALS.map(([n,lo,hi,c,bg,ic])=>{const it=ml.filter(x=>x.mo===n),kc=it.reduce((a,x)=>a+x.kcal,0),rec=`${nf(Math.round(g.kcal*lo/10)*10)}-${nf(Math.round(g.kcal*hi/10)*10)} kcal`;
-  return `<div class="meal"><div class="mtop"><span class="mico" style="background:${bg};color:${c}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ic}</svg></span><div><h3>${n}</h3><p>${kc?"<b style='color:var(--ink)'>"+nf(kc)+" kcal</b> · recommandé "+rec:"Recommandé : "+rec}</p></div><button class="plus" data-addm="${n}" aria-label="Ajouter au ${n}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>
+  return `<div class="meal tint" style="--c:${c}"><div class="mtop"><span class="mico" style="background:${bg};color:${c}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ic}</svg></span><div><h3>${n}</h3><p>${kc?"<b style='color:var(--ink)'>"+nf(kc)+" kcal</b> · recommandé "+rec:"Recommandé : "+rec}</p></div><button class="plus" data-addm="${n}" aria-label="Ajouter au ${n}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>
   ${it.length?`<ul class="items">${it.map(x=>`<li><span class="t">${esc(x.n)}<small>${x.q?esc(x.q)+" · ":""}G ${nf(x.c,1)} · P ${nf(x.p,1)} · L ${nf(x.l,1)} g</small></span><span class="n">${nf(x.kcal)}</span><button class="x" data-m="${x.id}" aria-label="Supprimer ${esc(x.n)}">×</button></li>`).join("")}</ul>`:""}</div>`}).join("")}
 $("wGoal").addEventListener("click",e=>{if(e.target.closest("#wPlus")){const f=$("wForm"),b=$("wPlus");f.hidden=!f.hidden;b.setAttribute("aria-expanded",!f.hidden);if(!f.hidden)$("wNow").focus();return}
  if(e.target.closest("#wSave")){const kg=+(+$("wNow").value).toFixed(1),t=+(+$("wTgt").value).toFixed(1);if(t>=20&&t<=400)S.goalKg=t;else if($("wTgt").value==="")delete S.goalKg;
@@ -875,8 +883,8 @@ function renderMuscu(){
  if(!ed){const used=id=>S.sessions.filter(x=>x.pid==id),own=new Set(S.programs.map(p=>p.name));
   {const w=new Date();w.setDate(w.getDate()-((w.getDay()+6)%7));const wk=key(w),nw=S.sessions.filter(x=>x.type==="Musculation"&&x.d>=wk).length,np=S.programs.length;$("muSub").textContent=np+" séance"+(np>1?"s":"")+" prête"+(np>1?"s":"")+" · "+nw+" faite"+(nw>1?"s":"")+" cette semaine"}
   $("muTop").innerHTML=(S.live?`<div class="card livec"><span class="xico" style="color:var(--hot)">${DUMB}</span><span class="t"><b>En cours : ${esc(S.live.name)}</b><small>${S.live.ex.reduce((a,e)=>a+e.sets.filter(s=>s.done).length,0)} / ${nSets(S.live)} séries faites</small></span><button data-a="resume">Reprendre</button></div>`:"")
-  +`<p class="lbl" style="margin-top:8px">Mes séances prêtes</p><p class="note" style="margin:-6px 4px 14px">Prépare une séance une fois, puis réutilise-la autant de fois que tu veux. Tes derniers poids sont gardés.</p>`
-  +(S.programs.length?S.programs.map(p=>{const u=used(p.id),l=u.length?u.reduce((a,b)=>a.d>b.d?a:b).d:null;return `<div class="progc"><span class="xico" style="color:${GC[(p.ex[0]||{}).g]||"var(--hot)"}">${DUMB}</span><span class="t"><b>${esc(p.name)}</b><small>${p.ex.length} exercice${p.ex.length>1?"s":""} · ${nSets(p)} séries · ~${fdur(estMin(p))}</small><small>${u.length?"Faite "+u.length+" fois · dernière le "+esc(fmtD(l)):"Jamais faite pour l'instant"}</small><span class="pbtn"><button data-a="go" data-id="${p.id}">Démarrer</button><button class="alt" data-open="${p.id}">Modifier</button><button class="alt" data-a="dup" data-id="${p.id}" aria-label="Dupliquer ${esc(p.name)}">Dupliquer</button><button class="alt" data-a="share" data-id="${p.id}" aria-label="Partager ${esc(p.name)}">Partager</button></span></span></div>`}).join(""):`<p class="empty" style="margin-bottom:10px">Aucune séance prête. Crée la tienne avec le bouton ci-dessous.</p>`)
+  +`<p class="lbl dot" style="margin-top:8px;--c:#8b5cf6">Mes séances prêtes</p><p class="note" style="margin:-6px 4px 14px">Prépare une séance une fois, puis réutilise-la autant de fois que tu veux. Tes derniers poids sont gardés.</p>`
+  +(S.programs.length?S.programs.map(p=>{const u=used(p.id),l=u.length?u.reduce((a,b)=>a.d>b.d?a:b).d:null;return `<div class="progc tint" style="--c:${GC[(p.ex[0]||{}).g]||"var(--hot)"}"><span class="xico" style="color:${GC[(p.ex[0]||{}).g]||"var(--hot)"}">${DUMB}</span><span class="t"><b>${esc(p.name)}</b><small>${p.ex.length} exercice${p.ex.length>1?"s":""} · ${nSets(p)} séries · ~${fdur(estMin(p))}</small><small>${u.length?"Faite "+u.length+" fois · dernière le "+esc(fmtD(l)):"Jamais faite pour l'instant"}</small><span class="pbtn"><button data-a="go" data-id="${p.id}">Démarrer</button><button class="alt" data-open="${p.id}">Modifier</button><button class="alt" data-a="dup" data-id="${p.id}" aria-label="Dupliquer ${esc(p.name)}">Dupliquer</button><button class="alt" data-a="share" data-id="${p.id}" aria-label="Partager ${esc(p.name)}">Partager</button></span></span></div>`}).join(""):`<p class="empty" style="margin-bottom:10px">Aucune séance prête. Crée la tienne avec le bouton ci-dessous.</p>`)
   +`<div class="row" style="margin-bottom:14px"><button class="newp" data-a="new" style="margin:0;flex:2 1 180px">+ Créer une séance</button><button class="alt newp" data-a="imp" style="margin:0;flex:1 1 140px">Importer</button></div>`
   ;return}
  const live=ed.mode==="live";
@@ -884,7 +892,7 @@ function renderMuscu(){
  <div class="meta"><span class="date">${new Date().toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})}</span><span class="date">${nSets(o)} séries · ~${fdur(estMin(o))}</span></div>
  <div class="tt"><input class="ttin" id="edName" maxlength="40" value="${esc(o.name)}" aria-label="Nom de la séance">${SV('<path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/>')}</div>
  <p class="lbl">${live?"Touche le numéro d'une série quand elle est faite, et le temps de repos pour lancer le chrono":"Séance prête · modifiée automatiquement"}</p>
- ${o.ex.map((e,i)=>{const l=lastOf(e.n);return `<div class="exc" data-x="${i}"><div class="exh">${icoEx(e.g)}<span class="t"><b>${esc(e.n)}</b><small>${esc(e.g||"Perso")}${l?" · dernière fois "+l.e.s+" × "+l.e.r+(l.e.kg?" à "+nf(l.e.kg,1)+" kg":""):""}</small></span><button class="rb sm" data-a="menu" aria-label="Options de l'exercice" aria-expanded="${menuOpen===i}">${SV('<circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/>')}</button></div>
+ ${o.ex.map((e,i)=>{const l=lastOf(e.n);return `<div class="exc tint" style="--c:${GC[e.g]||"var(--mute)"}" data-x="${i}"><div class="exh">${icoEx(e.g)}<span class="t"><b>${esc(e.n)}</b><small>${esc(e.g||"Perso")}${l?" · dernière fois "+l.e.s+" × "+l.e.r+(l.e.kg?" à "+nf(l.e.kg,1)+" kg":""):""}</small></span><button class="rb sm" data-a="menu" aria-label="Options de l'exercice" aria-expanded="${menuOpen===i}">${SV('<circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/>')}</button></div>
  ${menuOpen===i?`<div class="exm"><button data-a="up" ${i?"":"disabled"}>↑ Monter</button><button data-a="down" ${i<o.ex.length-1?"":"disabled"}>↓ Descendre</button><button class="danger" data-a="rmx">Supprimer</button></div>`:""}
  <div class="sg sh"><span></span><span>Poids kg</span><span>Reps</span>${live?`<button class="rh" data-a="redit" aria-pressed="${restEdit}" aria-label="${restEdit?"Terminer le réglage du repos":"Régler les temps de repos"}">${restEdit?"OK ✓":"Repos ✎"}</button>`:`<span>Repos</span>`}<span></span></div>
  ${e.sets.map((s,j)=>`<div class="sg ${s.done?"done":""}">${live?`<button class="num" data-a="tick" data-j="${j}" aria-pressed="${!!s.done}" aria-label="Série ${j+1} faite">${s.done?CHECK:j+1}</button>`:`<span class="num">${j+1}</span>`}<input data-f="kg" data-j="${j}" type="number" inputmode="decimal" step="0.5" min="0" value="${s.kg??""}" placeholder="—" aria-label="Poids série ${j+1}"><input data-f="r" data-j="${j}" type="number" inputmode="numeric" min="1" value="${s.r??""}" placeholder="—" aria-label="Répétitions série ${j+1}">${live&&!restEdit?`<button class="rc ${restCell&&restCell.x===i&&restCell.j===j&&rest>0?"on":""}" id="rc-${i}-${j}" data-a="rest" data-j="${j}" data-v="${+s.rest||0}" aria-label="Lancer le repos de ${fR(+s.rest||0)}">${restCell&&restCell.x===i&&restCell.j===j&&rest>0?fR(rest):fR(+s.rest||0)}</button>`:`<select data-f="rest" data-j="${j}" aria-label="Repos série ${j+1}">${RESTS.map(v=>`<option value="${v}" ${v==s.rest?"selected":""}>${fR(v)}</option>`).join("")}</select>`}<button class="tr" data-a="rms" data-j="${j}" aria-label="Supprimer la série ${j+1}">${TRASH}</button></div>`).join("")}
