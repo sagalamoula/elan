@@ -226,7 +226,12 @@ textarea{font:13px/1.4 ui-monospace,monospace;resize:vertical}
 .hhero .plan{color:#fff;border-color:rgba(255,255,255,.9);background:rgba(255,255,255,.12)}
 .mhero{background:linear-gradient(180deg,#dcc4ff 0%,#a173f2 40%,#7046cc 70%,var(--bg) 100%);padding-top:calc(30px + env(safe-area-inset-top));padding-bottom:56px}
 .mhero h1{color:#fff;font-size:clamp(36px,9vw,46px)}.msub{margin:6px 0 0;color:rgba(255,255,255,.92);font-weight:600}
-.hright{display:flex;align-items:flex-start;gap:10px;flex:none}.beta{margin:2px 0 0;max-width:108px;text-align:right;font-size:11px;line-height:1.3;color:rgba(255,255,255,.9)}.beta b{display:table;margin:0 0 4px auto;background:rgba(255,255,255,.25);border-radius:999px;padding:2px 8px;font-size:11px;font-weight:800;letter-spacing:.02em}
+.hright{display:flex;align-items:flex-start;gap:8px;flex:none}
+.bellb{position:relative}.bellb svg{width:22px;height:22px}.bellb i{position:absolute;top:9px;right:10px;width:10px;height:10px;border-radius:50%;background:#ef4444;box-shadow:0 0 0 2px rgba(255,255,255,.9)}.bellb i[hidden]{display:none}
+.news{list-style:none;margin:14px 0 0;padding:0}.news li{position:relative;padding:14px 0 16px 22px;border-bottom:1px solid var(--line)}.news li:last-child{border:0}
+.news li::before{content:"";position:absolute;left:3px;top:21px;width:8px;height:8px;border-radius:50%;background:var(--hot)}
+.news time{display:block;font-size:13px;font-weight:700;letter-spacing:.04em;color:var(--mute);text-transform:uppercase}.news b{display:block;font-size:17px;margin:3px 0 4px}.news p{margin:0;color:var(--mute);font-size:15px;line-height:1.45}
+.news .nw{display:inline-block;margin-left:8px;font-size:11px;font-weight:800;border-radius:6px;padding:2px 7px;background:var(--hot);color:#fff;vertical-align:2px}.beta{margin:2px 0 0;max-width:108px;text-align:right;font-size:11px;line-height:1.3;color:rgba(255,255,255,.9)}.beta b{display:table;margin:0 0 4px auto;background:rgba(255,255,255,.25);border-radius:999px;padding:2px 8px;font-size:11px;font-weight:800;letter-spacing:.02em}
 .hhead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}
 .bdg{background:none;color:var(--ink);border-radius:18px;padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-size:13px;font-weight:700;line-height:1.2;min-height:0}
@@ -281,7 +286,7 @@ body:has(#muscu.on #muEd:not([hidden])) .toast{bottom:calc(max(8px,calc(env(safe
 </style></head><body>
 <main>
 <section id="jour">
- <div class="nhero hhero"><div class="hhead"><div><p class="date" id="date"></p><h1 id="hello">Bonjour</h1></div><div class="hright"><p class="beta"><b>Version bêta</b>Ne reflète pas la version finale</p><button class="rb dk" id="themeBtn" aria-label="Passer en mode sombre"></button></div></div>
+ <div class="nhero hhero"><div class="hhead"><div><p class="date" id="date"></p><h1 id="hello">Bonjour</h1></div><div class="hright"><p class="beta"><b>Version bêta</b>Ne reflète pas la version finale</p><button class="rb dk bellb" id="bellBtn" aria-label="Nouveautés"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><i id="bellDot" hidden></i></button><button class="rb dk" id="themeBtn" aria-label="Passer en mode sombre"></button></div></div>
  <button class="plan" id="planBtn"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/></svg>Planifier mes séances</button></div>
  <div class="lblrow"><p class="lbl dot" style="margin-top:4px;--c:#2ea7e8">Objectifs du jour</p><button class="link2" id="gEdit">Modifier</button></div>
  <div class="card tint" style="padding-block:4px;--c:#2ea7e8" id="goals">
@@ -424,6 +429,9 @@ body:has(#muscu.on #muEd:not([hidden])) .toast{bottom:calc(max(8px,calc(env(safe
  <form id="gsForm"><label for="gsN">Nom</label><input id="gsN" maxlength="30" required placeholder="ex. Pompes">
   <div class="row trio" style="margin-top:10px"><div><label for="gsV">Objectif par jour</label><input id="gsV" type="text" inputmode="decimal" required placeholder="ex. 50"></div><div><label for="gsU">Unité (facultatif)</label><input id="gsU" maxlength="12" placeholder="ex. min, pages"></div></div>
   <button type="submit" style="width:100%;margin-top:12px">Ajouter l'objectif</button></form></div></div>
+<div class="sheetbg" id="nsheet" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="nwT"><div class="handle"></div>
+ <div class="shh"><div><h2 id="nwT">Nouveautés</h2><p class="note">Les mises à jour importantes d'Élan.</p></div><button class="rb" id="nwX" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+ <ol class="news" id="nwL"></ol></div></div>
 <nav id="nav"></nav>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="undo">Annuler</button></div>
 <script>
@@ -605,6 +613,29 @@ const doImport=txt=>{let o;try{o=JSON.parse(txt)}catch(e){toast("Ce texte n'est 
  askConfirm("Remplacer tes données ?","Les données de cette version seront remplacées par celles de la sauvegarde ("+((d.sessions||[]).length)+" séances, "+((d.programs||[]).length)+" séances prêtes).",()=>{S=norm(JSON.parse(JSON.stringify(d)));S.live=null;save();render();$("imTxt").value="";toast("Données importées")},"Remplacer")};
 $("imBtn").onclick=()=>{const t=$("imTxt").value.trim();if(t)doImport(t);else $("imTxt").focus()};
 $("imFile").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(doImport);e.target.value=""};
+/* nouveautés (cloche) : ajouter les nouvelles entrées EN HAUT, avec un id croissant */
+const NEWS=[
+ [13,"2026-12-05","Repères sodium et potassium selon ton objectif","En sèche, en maintien ou en prise de masse, les repères s'adaptent à tes calories et à tes séances du jour."],
+ [12,"2026-12-05","3 300 aliments et produits de marque","La table officielle Ciqual de l'Anses, la recherche de produits de marque en ligne, et un scan du code-barres plus fiable."],
+ [11,"2026-12-05","Suivi du sodium et du potassium","Une nouvelle carte dans Nutrition, avec les repères de l'OMS, et ces valeurs sur chaque aliment."],
+ [10,"2026-12-03","Le cardio arrive","20 exercices (tapis incliné, rameur, elliptique…) avec durée, vitesse et pente, comptés dans ton activité du jour."],
+ [9,"2026-12-03","Nouveau design","Une interface plus sobre, des couleurs par section et un tableau de séance plus fin."],
+ [8,"2026-12-02","Objectifs du jour personnalisables","Affiche ou masque tes objectifs, et crée les tiens : pompes, lecture, méditation…"],
+ [7,"2026-12-02","Scan des aliments","Scanne le code-barres d'un produit pour récupérer ses calories et ses macros."],
+ [6,"2026-12-02","Quantités au gramme près","Règle chaque aliment au dixième de gramme."],
+ [5,"2026-11-30","Calories selon ton objectif","Sèche, maintien ou prise de masse : calories et macros calculées pour toi, et mises à jour avec ton poids."],
+ [4,"2026-11-30","Badges","21 badges à débloquer en t'entraînant, en mangeant bien et en restant régulier."],
+ [3,"2026-11-30","Partage de séances","Envoie tes séances à tes amis, qui les importent en un geste."],
+ [2,"2026-11-30","Séances prêtes et chrono de repos","Prépare tes séances une fois, réutilise-les, et lance le repos d'un simple appui."],
+ [1,"2026-11-30","Lancement d'Élan","L'application installable, avec l'accueil, la musculation, la nutrition et le mode sombre."]];
+const newsDate=k=>{const [y,m,d]=k.split("-");return new Date(y,m-1,d).toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"})};
+function renderBell(){const last=NEWS[0][0],seen=+S.newsSeen||0;$("bellDot").hidden=seen>=last;$("bellBtn").setAttribute("aria-label",seen>=last?"Nouveautés":"Nouveautés (non lues)")}
+$("bellBtn").onclick=()=>{const seen=+S.newsSeen||0;$("nwL").innerHTML=NEWS.map(([id,d,t,x])=>`<li><time>${esc(newsDate(d))}</time><b>${esc(t)}${id>seen?'<span class="nw">Nouveau</span>':""}</b><p>${esc(x)}</p></li>`).join("");
+ $("nsheet").hidden=false;document.body.style.overflow="hidden";S.newsSeen=NEWS[0][0];save();renderBell()};
+const closeNews=()=>{$("nsheet").hidden=true;document.body.style.overflow=""};
+$("nwX").onclick=closeNews;$("nsheet").addEventListener("click",e=>{if(e.target.id==="nsheet")closeNews()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("nsheet").hidden)closeNews()});
+setTimeout(renderBell,0);
 /* apparence */
 const SUN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',MOON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>';
 function setTheme(t,store){const d=t==="dark";document.documentElement.dataset.theme=d?"dark":"light";if(store)try{localStorage.setItem("elan-theme",d?"dark":"light")}catch(e){}
