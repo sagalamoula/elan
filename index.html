@@ -710,7 +710,8 @@ const mealChips=()=>`<label>Repas</label><div class="mchips">${MEALS.map(m=>`<bu
 const SRCH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>';
 const portionG=lab=>{const m=String(lab).match(/(\d+(?:[.,]\d+)?)\s*(g|ml|cl)\b/i);if(!m)return null;let v=parseFloat(m[1].replace(",","."));if(/cl/i.test(m[2]))v*=10;return v>0?v:null};
 const portionU=lab=>/ml|cl/i.test(String(lab).match(/(\d+(?:[.,]\d+)?)\s*(g|ml|cl)\b/i)?.[2]||"")?"ml":"g";
-const minHtml=(f,q)=>f[6]!=null||f[7]!=null?`<p class="minl">Sodium <b>${f[6]!=null?nf(f[6]*q)+" mg":"—"}</b> · Potassium <b>${f[7]!=null?nf(f[7]*q)+" mg":"non indiqué"}</b>${f[8]&&f[8].est?` <span class="estb" title="${esc(f[8].est)}">estimé</span>`:""}</p>${f[8]&&f[8].src?`<p class="srcl">${esc(f[8].src)}</p>`:""}`:`<p class="minl">Sodium et potassium non renseignés</p>`;
+const nmg=v=>v===0?"0":v<1?nf(v,2):v<10?nf(v,1):nf(v);
+const minHtml=(f,q)=>f[6]!=null||f[7]!=null?`<p class="minl">Sodium <b>${f[6]!=null?nmg(f[6]*q)+" mg":"—"}</b> · Potassium <b>${f[7]!=null?nmg(f[7]*q)+" mg":"non indiqué"}</b>${f[8]&&f[8].est?` <span class="estb" title="${esc(f[8].est)}">estimé</span>`:""}</p>${f[8]&&f[8].src?`<p class="srcl">${esc(f[8].src)}</p>`:""}`:`<p class="minl">Sodium et potassium non renseignés</p>`;
 const macHtml=(f,q)=>`<div><b>${nf(f[2]*q)}</b><small>kcal</small></div><div><b>${nf(f[3]*q,1)}</b><small>glucides</small></div><div><b>${nf(f[4]*q,1)}</b><small>protéines</small></div><div><b>${nf(f[5]*q,1)}</b><small>lipides</small></div>`;
 function setQty(q,keepInput){q=Math.max(.01,Math.min(50,q));fs.qty=q;const f=fs.food,g0=portionG(f[1]),i=$("qIn");
  if(i&&!keepInput)i.value=nf(g0?q*g0:q,1);const m=$("qMac");if(m)m.innerHTML=macHtml(f,q);const mn=$("qMin");if(mn)mn.innerHTML=minHtml(f,q);
@@ -784,7 +785,7 @@ $("fsheet").addEventListener("click",e=>{if(e.target.id==="fsheet")return closeF
  else if(d.q){const g0=portionG(fs.food[1]),cur=g0?fs.qty*g0:fs.qty,nx=Math.round((cur+ +d.q)*10)/10;if(nx<=0)return;setQty(g0?nx/g0:nx)}
  else if(d.qp){setQty(+d.qp)}
  else if(d.meal){e.preventDefault();fs.meal=d.meal;document.querySelectorAll(".mchips button").forEach(b=>b.classList.toggle("on",b.dataset.meal===fs.meal));const a=document.querySelector("[data-add]");if(a)a.textContent="Ajouter au "+fs.meal.toLowerCase();$("fSub").textContent=(nDay===today()?"":dayLbl(nDay)+" · ")+fs.meal}
- else if(d.add){const f=fs.food,q=fs.qty,r=x=>Math.round(x*10)/10,g0=portionG(f[1]);if(!(q>0))return;pushMeal({n:f[0],q:g0?(Math.abs(q-1)<1e-6?f[1]:nf(q*g0,1)+" "+portionU(f[1])):(Math.abs(q-1)<1e-6?"":nf(q,1)+" × ")+f[1],kcal:Math.round(f[2]*q),c:r(f[3]*q),p:r(f[4]*q),l:r(f[5]*q),na:f[6]!=null?Math.round(f[6]*q):null,k:f[7]!=null?Math.round(f[7]*q):null})}});
+ else if(d.add){const f=fs.food,q=fs.qty,r=x=>Math.round(x*10)/10,g0=portionG(f[1]);if(!(q>0))return;pushMeal({n:f[0],q:g0?(Math.abs(q-1)<1e-6?f[1]:nf(q*g0,1)+" "+portionU(f[1])):(Math.abs(q-1)<1e-6?"":nf(q,1)+" × ")+f[1],kcal:Math.round(f[2]*q),c:r(f[3]*q),p:r(f[4]*q),l:r(f[5]*q),na:f[6]!=null?Math.round(f[6]*q*100)/100:null,k:f[7]!=null?Math.round(f[7]*q*100)/100:null})}});
 $("fsheet").addEventListener("submit",e=>{e.preventDefault();const v=id=>Math.max(0,Math.round((+$(id).value||0)*10)/10),n=$("fmN").value.trim().slice(0,50);if(!n)return;const o={n,q:"",kcal:Math.round(v("fmK")),c:v("fmC"),p:v("fmP"),l:v("fmL"),na:$("fmNa").value===""?null:Math.round(v("fmNa")),k:$("fmKp").value===""?null:Math.round(v("fmKp"))};
  if(fs.pref&&fs.pref.code){const code=fs.pref.code;S.myFoods=(S.myFoods||[]).filter(x=>x.code!==code);S.myFoods.unshift({code,f:[n,"1 portion",o.kcal,o.c,o.p,o.l,o.na,o.k]});S.myFoods=S.myFoods.slice(0,60)}pushMeal(o)});
 $("fsheet").addEventListener("keydown",e=>{if(e.target.id==="scCode"&&e.key==="Enter"){e.preventDefault();lookupCode(e.target.value)}});
@@ -814,7 +815,7 @@ async function lookupCode(raw){let code=String(raw||"").replace(/\D/g,"");if(cod
  fs.step="loading";fs.code=code;renderFood();const ac=new AbortController(),to=setTimeout(()=>ac.abort(),15000);
  let d=null,status="ok";
  for(let att=0;att<3;att++){status="ok";d=null;
-  try{const r=await fetch("https://world.openfoodfacts.org/api/v2/product/"+code+".json?fields=product_name,product_name_fr,brands,serving_size,serving_quantity,nutriments,categories_properties",{signal:ac.signal});
+  try{const r=await fetch("https://world.openfoodfacts.org/api/v2/product/"+code+".json?fields=product_name,product_name_fr,brands,quantity,serving_size,serving_quantity,nutriments,categories_properties",{signal:ac.signal});
    if(r.status===404){d={status:0}}else if(!r.ok){status="server"}else{try{d=await r.json()}catch(x){status="server"}}}
   catch(e){status=e&&e.name==="AbortError"?"timeout":"network"}
   if(status!=="server"||!fs||fs.step!=="loading"||fs.code!==code)break;
@@ -825,7 +826,7 @@ async function lookupCode(raw){let code=String(raw||"").replace(/\D/g,"");if(cod
  if(!d||d.status!==1||!d.product){fs.pref={code};fs.q="";fs.step="manual";renderFood();toast("Produit inconnu : entre les valeurs de l'étiquette");return}
  const p=d.product,n=p.nutriments||{},num=x=>{x=parseFloat(x);return isFinite(x)&&x>=0?x:null};
  let k=num(n["energy-kcal_100g"]);if(k==null&&num(n["energy-kj_100g"])!=null)k=num(n["energy-kj_100g"])/4.184;if(k==null&&num(n.energy_100g)!=null)k=num(n.energy_100g)/4.184;
- const name=String(p.product_name_fr||p.product_name||"").trim()||"Produit "+code,br=String(Array.isArray(p.brands)?p.brands[0]:p.brands||"").split(",")[0].replace(/^xx:/,"").trim(),full=((br&&!nrm(name).includes(nrm(br))?br+" ":"")+name).slice(0,60);
+ const cln=t=>String(t||"").replace(/\\+/g,"").replace(/\s+/g," ").trim(),name=cln(p.product_name_fr||p.product_name)||"Produit "+code,br=cln(String(Array.isArray(p.brands)?p.brands[0]:p.brands||"").split(",")[0].replace(/^xx:/,"")),full=((br&&!nrm(name).includes(nrm(br))?br+" ":"")+name).slice(0,60);
  if(k==null||k>950){fs.pref={code};fs.q=full;fs.step="manual";renderFood();toast("Valeurs manquantes : complète avec l'étiquette");return}
  const c=num(n.carbohydrates_100g)||0,pr=num(n.proteins_100g)||0,l=num(n.fat_100g)||0,sq=num(p.serving_quantity),ok=sq&&sq>0&&sq<=2000,g=ok?sq:100,R=x=>Math.round(x*10)/10;
  let na=num(n.sodium_100g);if(na!=null)na*=1000;else if(num(n.salt_100g)!=null)na=num(n.salt_100g)*400;
@@ -833,8 +834,8 @@ async function lookupCode(raw){let code=String(raw||"").replace(/\D/g,"");if(cod
  let est="";const cc=p.categories_properties&&parseInt(p.categories_properties["ciqual_food_code:en"]);
  if((kp==null||na==null)&&cc){try{await loadCiqual();const i=CQI.get(cc),x=CQX[String(cc)],ref=i!=null?{nm:CQ[i][1],na:CQ[i][6],k:CQ[i][7]}:x?{nm:x[0],na:x[1],k:x[2]}:null;if(ref){if(kp==null&&ref.k!=null){kp=ref.k;est="Potassium estimé d'après l'aliment moyen Ciqual : "+ref.nm}if(na==null&&ref.na!=null){na=ref.na;est=(est?est+" ; ":"")+"sodium estimé d'après Ciqual"}}}catch(e){}}
  if(!fs||fs.step!=="loading"||fs.code!==code)return;
- const sv=ok?String(p.serving_size||"").trim():"",portion=ok?(sv&&/\d/.test(sv)&&portionG(sv)?sv:Math.round(sq)+" g").slice(0,30):"100 g";
- const f=[full,portion,Math.round(k*g/100),R(c*g/100),R(pr*g/100),R(l*g/100),na!=null?Math.round(na*g/100):null,kp!=null?Math.round(kp*g/100):null,{src:"Open Food Facts",est}];
+ const liq=/\d\s*(ml|cl|l)\b/i.test(String(p.quantity||""))||/(^|\s)(ml|cl|l)\b/i.test(String(p.serving_size||"")),sv=ok?String(p.serving_size||"").trim():"",portion=ok?(sv&&/\d/.test(sv)&&portionG(sv)?sv:Math.round(sq)+(liq?" ml":" g")).slice(0,30):(liq?"100 ml":"100 g");
+ const f=[full,portion,Math.round(k*g/100),R(c*g/100),R(pr*g/100),R(l*g/100),na!=null?Math.round(na*g/100*100)/100:null,kp!=null?Math.round(kp*g/100*100)/100:null,{src:"Open Food Facts",est}];
  S.myFoods=(S.myFoods||[]).filter(x=>x.code!==code);S.myFoods.unshift({code,f});S.myFoods=S.myFoods.slice(0,60);save();
  fs.food=f;fs.qty=1;fs.step="detail";renderFood()}
 document.addEventListener("visibilitychange",()=>{if(document.hidden)stopCamera();else if(fs&&fs.step==="scan"&&!$("fsheet").hidden)startCamera()});
