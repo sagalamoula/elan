@@ -271,7 +271,10 @@ body:has(#muscu.on #muEd:not([hidden])) .toast{bottom:calc(max(8px,calc(env(safe
 .lbl.dot::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin-right:9px;vertical-align:2px}
 .mincard .minh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.mincard .minh b{font-size:17px}
 .minr{display:flex;justify-content:space-between;font-weight:600;margin-bottom:6px}.mininfo{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:14px;color:var(--mute);line-height:1.5}.mininfo p{margin:0 0 8px}
-.minl{text-align:center;color:var(--mute);font-size:14px;margin:-6px 0 14px}.minl b{color:var(--ink)}
+.minl{text-align:center;color:var(--mute);font-size:14px;margin:-6px 0 14px}
+.mingoal{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin:-2px 0 12px}.mingoal .gpill{margin:0}
+.barz{position:relative;overflow:visible}.barz u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);opacity:.45;border-radius:2px}
+.mintip{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:var(--bg);font-size:14px;line-height:1.45;color:var(--ink)}.minl b{color:var(--ink)}
 .estb{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;background:var(--ac2);color:var(--ac);margin-left:4px;vertical-align:1px}.srcl{text-align:center;color:var(--mute);font-size:12px;margin:-10px 0 14px}.srcnote{font-size:12px;margin:14px 2px 0}
 @media(max-width:420px){.gp{padding-left:0}.nut .side b{font-size:20px}nav a{font-size:11px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
@@ -511,6 +514,14 @@ function calcNut(n,kg){if(!n||!n.sex||!n.age||!(n.cm||S.height)||!kg)return null
  return {bmr:Math.round(bmr),tdee:Math.round(tdee/10)*10,goal,kcal,p,l,c,capped}}
 function applyNutGoal(){const n=S.nut;if(!n||n.mode!=="auto")return;const r=calcNut(n,curKg());if(!r)return;S.goals.kcal=r.kcal;S.goals.mac={c:r.c,p:r.p,l:r.l}}
 const macroGoals=()=>{const g=S.goals;if(S.nut&&S.nut.mode==="auto"&&g.mac)return g.mac;return {c:g.kcal*.5/4,p:g.kcal*.2/4,l:g.kcal*.3/9}};
+/* repères sodium et potassium selon l'objectif (sèche, maintien, prise de masse) */
+function minTargets(day){const kcal=+S.goals.kcal||2200,goal=resolveGoal((S.nut&&S.nut.goal)||"auto",curKg()),train=Math.max(0,Math.round(minOn(day)||0)),bonus=Math.min(1500,Math.round(train/60*500/50)*50);
+ const k=Math.max(3500,Math.round(kcal*1.6/100)*100);
+ const why="objectif "+nf(kcal)+" kcal"+(train?" · "+train+" min de sport aujourd'hui":"");
+ const tip={cut:"En sèche : ne descends pas sous 1 500 mg de sodium. Le couper fortement fait surtout perdre de l'eau, pas du gras, et peut fatiguer à l'entraînement. Mise sur les légumes, fruits et légumineuses pour le potassium.",
+  keep:"En maintien : reste sous 2 000 mg de sodium hors entraînement, et vise au moins "+nf(k)+" mg de potassium avec des fruits, légumes, légumineuses et produits laitiers.",
+  bulk:"En prise de masse : tu manges plus, donc le sodium grimpe vite avec les plats préparés et les sauces. Ton objectif de potassium monte à "+nf(k)+" mg : pommes de terre, bananes, légumineuses et lait aident à l'atteindre."}[goal];
+ return {goal,why,tip,naMin:1500,naMax:2000+bonus,bonus,train,k}}
 function renderNutCard(){const n=S.nut,el=$("nCal");if(!el)return;
  if(!n||n.mode!=="auto"){el.innerHTML=`<div class="nc-top"><div><h3>${nf(S.goals.kcal)} kcal par jour</h3><p>${n&&n.mode==="manual"?"Objectif choisi par toi.":"Calcule tes besoins pour une sèche, un maintien ou une prise de masse."}</p></div><button data-c="open">${n?"Régler":"Calculer"}</button></div>`;return}
  const r=calcNut(n,curKg());if(!r){el.innerHTML=`<div class="nc-top"><div><h3>Profil incomplet</h3><p>Ajoute ton âge, ta taille et ton poids.</p></div><button data-c="open">Compléter</button></div>`;return}
@@ -664,13 +675,16 @@ function renderMeals(){renderNutCard();const k=nDay,g=S.goals,ml=S.meals[k]||[],
  $("gArc").innerHTML=arc(C*.75,"rgba(255,255,255,.22)",16)+(v>0?arc(C*.75*v,"#fff",16):"");
  const MG=macroGoals(),mg=[["Glucides","c",MG.c,"var(--wa)"],["Protéines","p",MG.p,"var(--hot)"],["Lipides","l",MG.l,"var(--ac)"]];
  $("mTiles").innerHTML=mg.map(([n,f,goal,c])=>{const x=ml.reduce((a,m)=>a+(m[f]||0),0);return `<div class="tint" style="--c:${c}"><b>${n}</b><span>${nf(x)}/${nf(goal)} g</span><span class="bar"><i style="width:${pct(x,goal)};background:${c}"></i></span></div>`}).join("");
- {const G={na:2000,k:3500},with_=ml.filter(m=>m.na!=null||m.k!=null),miss=ml.length-with_.length,na=ml.reduce((a,m)=>a+(+m.na||0),0),kk=ml.reduce((a,m)=>a+(+m.k||0),0),over=na>G.na;
+ {const T=minTargets(k),with_=ml.filter(m=>m.na!=null||m.k!=null),miss=ml.length-with_.length,na=ml.reduce((a,m)=>a+(+m.na||0),0),kk=ml.reduce((a,m)=>a+(+m.k||0),0),over=na>T.naMax,ratio=na>0?kk/na:null;
   $("mMin").innerHTML=`<div class="minh"><b>Sodium &amp; potassium</b><button class="link2" id="minInfo" aria-expanded="false">Repères</button></div>
-  <div class="minr"><span>Sodium</span><span class="gv"><b>${nf(na)}</b> / ${nf(G.na)} mg max</span></div><span class="bar"><i style="width:${pct(na,G.na)};background:${over?"#e5484d":na>G.na*.75?"#f59e0b":"#0ea5a4"}"></i></span>
-  <p class="note" style="margin:6px 0 12px">≈ ${nf(na*2.5/1000,1)} g de sel${over?" · au-dessus du repère du jour":""}</p>
-  <div class="minr"><span>Potassium</span><span class="gv"><b>${nf(kk)}</b> / ${nf(G.k)} mg</span></div><span class="bar"><i style="width:${pct(kk,G.k)};background:#16a34a"></i></span>
-  ${miss?`<p class="note" style="margin:10px 0 0">${miss} aliment${miss>1?"s":""} sans donnée de sodium/potassium, non compté${miss>1?"s":""}.</p>`:""}
-  <div class="mininfo" id="minBox" hidden><p>Repères pour un adulte en bonne santé : <b>moins de 2 000 mg de sodium</b> par jour (5 g de sel, OMS) et <b>au moins 3 500 mg de potassium</b> (OMS, EFSA). Le sport fait perdre du sodium par la transpiration : les besoins peuvent être un peu plus élevés les jours d'entraînement intense.</p><p>Valeurs des aliments : moyennes approximatives. En cas de maladie rénale, d'hypertension ou de traitement, suis les conseils de ton médecin.</p></div>`;
+  <div class="mingoal"><span class="gpill ${GL[T.goal][1]}">${GL[T.goal][0]}</span><span>${esc(T.why)}</span></div>
+  <div class="minr"><span>Sodium</span><span class="gv"><b>${nf(na)}</b> / ${nf(T.naMin)}–${nf(T.naMax)} mg</span></div><span class="bar barz"><i style="width:${pct(na,T.naMax)};background:${over?"#e5484d":na>=T.naMin?"#0ea5a4":"#7cc8c7"}"></i><u style="left:${T.naMin/T.naMax*100}%"></u></span>
+  <p class="note" style="margin:6px 0 12px">≈ ${nf(na*2.5/1000,1)} g de sel · ${over?"au-dessus du repère du jour":na>=T.naMin?"dans la zone conseillée":"zone conseillée : "+nf(T.naMin)+" à "+nf(T.naMax)+" mg"}${T.bonus?` · +${nf(T.bonus)} mg pour ${T.train} min d'entraînement`:""}</p>
+  <div class="minr"><span>Potassium</span><span class="gv"><b>${nf(kk)}</b> / ${nf(T.k)} mg</span></div><span class="bar"><i style="width:${pct(kk,T.k)};background:#16a34a"></i></span>
+  <p class="note" style="margin:6px 0 0">${kk>=T.k?"Objectif atteint":"Encore "+nf(T.k-kk)+" mg"}${ratio!=null?` · rapport potassium/sodium : ${nf(ratio,1)} ${ratio>=1?"(bon)":"(vise au moins 1)"}`:""}</p>
+  ${miss?`<p class="note" style="margin:8px 0 0">${miss} aliment${miss>1?"s":""} sans donnée de sodium/potassium, non compté${miss>1?"s":""}.</p>`:""}
+  <p class="mintip">${T.tip}</p>
+  <div class="mininfo" id="minBox" hidden><p><b>Comment c'est calculé</b></p><p><b>Sodium</b> : entre 1 500 mg (apport suffisant) et 2 000 mg par jour (5 g de sel, limite de l'OMS). C'est une limite de santé : elle est la même en sèche, en maintien et en prise de masse. Les jours d'entraînement, on ajoute environ 500 mg par heure de sport pour compenser la transpiration (au plus 1 500 mg).</p><p><b>Potassium</b> : au moins 3 500 mg par jour (OMS, EFSA). Comme le potassium vient surtout des aliments, l'objectif augmente avec tes calories (environ 1,6 mg par kcal) : il est donc plus élevé en prise de masse qu'en sèche.</p><p>Ce sont des repères généraux pour un adulte en bonne santé, pas un avis médical. En cas d'hypertension, de maladie rénale ou de traitement, suis les conseils de ton médecin.</p></div>`;
   $("minInfo").onclick=()=>{const b=$("minBox"),o=b.hidden;b.hidden=!o;$("minInfo").setAttribute("aria-expanded",o)}}
  /* objectif de poids */
  const w=S.weights,cur=w.length?w[w.length-1].kg:null,st=w.length?w[0].kg:null,gk=S.goalKg;
