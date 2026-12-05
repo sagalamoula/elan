@@ -272,6 +272,7 @@ body:has(#muscu.on #muEd:not([hidden])) .toast{bottom:calc(max(8px,calc(env(safe
 .mincard .minh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.mincard .minh b{font-size:17px}
 .minr{display:flex;justify-content:space-between;font-weight:600;margin-bottom:6px}.mininfo{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:14px;color:var(--mute);line-height:1.5}.mininfo p{margin:0 0 8px}
 .minl{text-align:center;color:var(--mute);font-size:14px;margin:-6px 0 14px}.minl b{color:var(--ink)}
+.estb{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;background:var(--ac2);color:var(--ac);margin-left:4px;vertical-align:1px}.srcl{text-align:center;color:var(--mute);font-size:12px;margin:-10px 0 14px}.srcnote{font-size:12px;margin:14px 2px 0}
 @media(max-width:420px){.gp{padding-left:0}.nut .side b{font-size:20px}nav a{font-size:11px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style></head><body>
@@ -429,7 +430,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const pad=n=>String(n).padStart(2,"0");
 const key=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
 const today=()=>key(new Date());
-const fmtD=k=>{const [y,m,d]=k.split("-");return new Date(y,m-1,d).toLocaleDateString("fr-FR",{weekday:"short",day:"numeric",month:"short"})};
+const fmtD=k=>{if(typeof k!=="string"||!/^\d{4}-\d\d-\d\d$/.test(k))return "";const [y,m,d]=k.split("-");return new Date(y,m-1,d).toLocaleDateString("fr-FR",{weekday:"short",day:"numeric",month:"short"})};
 const nf=(n,d=0)=>Number(n).toLocaleString("fr-FR",{maximumFractionDigits:d});
 const ACT=[["Marche",3.5],["Course à pied",9.8],["Vélo",7.5],["Natation",8],["Musculation",5],["Yoga / étirements",2.5],["Fractionné (HIIT)",8],["Football",7],["Danse",5],["Randonnée",6],["Autre",4]];
 const LIB={"Pecs":["Développé couché à la barre","Développé couché haltères","Développé couché à la machine","Développé incliné à la barre","Développé incliné haltères","Développé incliné à la machine","Écarté haltères","Écarté à la poulie","Pec deck","Pompes","Dips"],"Dos":["Tractions","Tirage vertical","Tirage horizontal à la poulie","Tirage horizontal à la machine","Rowing barre","Rowing haltère","Soulevé de terre","Pull-over","Shrugs"],"Jambes":["Squat","Front squat","Presse à cuisses","Hack squat","Fentes","Fentes bulgares","Leg extension","Leg curl assis","Leg curl allongé","Soulevé de terre roumain","Hip thrust","Mollets debout","Mollets assis"],"Épaules":["Développé militaire","Développé haltères assis","Élévations latérales","Élévations frontales","Oiseau","Face pull"],"Bras":["Curl biceps à la barre","Curl haltères","Curl marteau","Curl marteau incliné","Curl pupitre","Extension triceps à la poulie","Extension triceps derrière la tête","Barre au front","Dips entre bancs","Kickback triceps"],"Abdos":["Crunch","Gainage","Gainage latéral","Relevé de jambes","Russian twist","Roue abdominale"],"Cardio":["Marche sur tapis incliné","Marche sur tapis","Course sur tapis","Course","Fractionné sur tapis","Rameur","Vélo","Vélo d'appartement","Vélo elliptique","Stairmaster (escalier)","Air bike","SkiErg","Natation","Corde à sauter","Burpee","Mountain climbers","Jumping jacks","Boxe (sac de frappe)","Battle rope","Marche"]};
@@ -688,24 +689,24 @@ $("journal").addEventListener("click",e=>{const a=e.target.closest("[data-addm]"
  const b=e.target.closest("[data-m]");if(!b)return;const ml=S.meals[nDay]||[],i=ml.findIndex(x=>x.id==b.dataset.m);if(i<0)return;const [r]=ml.splice(i,1);save();render();toast("Aliment supprimé",()=>ml.splice(i,0,r))});
 const autoMeal=()=>{const h=new Date().getHours();return h<10?"Petit-déjeuner":h<15?"Déjeuner":h<18?"Collation":"Dîner"};
 $("fab").onclick=()=>openFood(autoMeal());
-function openFood(meal){fs={meal,step:"list",q:""};$("fsheet").hidden=false;document.body.style.overflow="hidden";renderFood();setTimeout(()=>{const q=$("fQ");if(q)q.focus()},60)}
+function openFood(meal){loadCiqual().catch(()=>{});fs={meal,step:"list",q:""};$("fsheet").hidden=false;document.body.style.overflow="hidden";renderFood();setTimeout(()=>{const q=$("fQ");if(q)q.focus()},60)}
 const closeFood=()=>{stopCamera();$("fsheet").hidden=true;document.body.style.overflow="";fs=null};
 $("fX").onclick=closeFood;$("fBack").onclick=()=>{stopCamera();fs.step="list";renderFood()};
 const mealChips=()=>`<label>Repas</label><div class="mchips">${MEALS.map(m=>`<button class="${m[0]===fs.meal?"on":""}" data-meal="${m[0]}">${m[0]}</button>`).join("")}</div>`;
 const SRCH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>';
 const portionG=lab=>{const m=String(lab).match(/(\d+(?:[.,]\d+)?)\s*(g|ml|cl)\b/i);if(!m)return null;let v=parseFloat(m[1].replace(",","."));if(/cl/i.test(m[2]))v*=10;return v>0?v:null};
 const portionU=lab=>/ml|cl/i.test(String(lab).match(/(\d+(?:[.,]\d+)?)\s*(g|ml|cl)\b/i)?.[2]||"")?"ml":"g";
-const minHtml=(f,q)=>f[6]!=null||f[7]!=null?`<p class="minl">Sodium <b>${f[6]!=null?nf(f[6]*q)+" mg":"—"}</b> · Potassium <b>${f[7]!=null?nf(f[7]*q)+" mg":"—"}</b></p>`:`<p class="minl">Sodium et potassium non renseignés</p>`;
+const minHtml=(f,q)=>f[6]!=null||f[7]!=null?`<p class="minl">Sodium <b>${f[6]!=null?nf(f[6]*q)+" mg":"—"}</b> · Potassium <b>${f[7]!=null?nf(f[7]*q)+" mg":"non indiqué"}</b>${f[8]&&f[8].est?` <span class="estb" title="${esc(f[8].est)}">estimé</span>`:""}</p>${f[8]&&f[8].src?`<p class="srcl">${esc(f[8].src)}</p>`:""}`:`<p class="minl">Sodium et potassium non renseignés</p>`;
 const macHtml=(f,q)=>`<div><b>${nf(f[2]*q)}</b><small>kcal</small></div><div><b>${nf(f[3]*q,1)}</b><small>glucides</small></div><div><b>${nf(f[4]*q,1)}</b><small>protéines</small></div><div><b>${nf(f[5]*q,1)}</b><small>lipides</small></div>`;
 function setQty(q,keepInput){q=Math.max(.01,Math.min(50,q));fs.qty=q;const f=fs.food,g0=portionG(f[1]),i=$("qIn");
  if(i&&!keepInput)i.value=nf(g0?q*g0:q,1);const m=$("qMac");if(m)m.innerHTML=macHtml(f,q);const mn=$("qMin");if(mn)mn.innerHTML=minHtml(f,q);
  document.querySelectorAll("[data-qp]").forEach(b=>b.classList.toggle("on",Math.abs(q-+b.dataset.qp)<1e-6))}
 function renderFood(){const B=$("fBody");$("fBack").hidden=fs.step==="list";$("fSub").textContent=(nDay===today()?"":dayLbl(nDay)+" · ")+fs.meal;
  if(fs.step==="list"){$("fT").textContent="Ajouter un aliment";
-  B.innerHTML=`<button class="scanb" data-step="scan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2M7 8v8M10 8v8M13 8v8M16 8v8"/></svg>Scanner un code-barres</button><label class="search">${SRCH}<input id="fQ" placeholder="Rechercher un aliment…" autocomplete="off" aria-label="Rechercher un aliment" value="${esc(fs.q)}"></label><ul class="shl" id="fL"></ul><button class="manual" data-step="manual">Saisir un aliment à la main</button>`;listFood();return}
+  B.innerHTML=`<button class="scanb" data-step="scan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2M7 8v8M10 8v8M13 8v8M16 8v8"/></svg>Scanner un code-barres</button><label class="search">${SRCH}<input id="fQ" placeholder="Rechercher un aliment…" autocomplete="off" aria-label="Rechercher un aliment" value="${esc(fs.q)}"></label><ul class="shl" id="fL"></ul><button class="manual" data-step="manual">Saisir un aliment à la main</button><p class="note srcnote">Aliments génériques : Anses, table de composition Ciqual 2025. Produits de marque : Open Food Facts (base collaborative). Valeurs indicatives.</p>`;listFood();return}
  if(fs.step==="scan"){$("fT").textContent="Scanner";
   B.innerHTML=`<div class="scanbox"><video id="scVid" playsinline muted></video><div class="scanframe"><i></i></div></div><p class="note" id="scMsg" style="text-align:center">Vise le code-barres de l'emballage, bien à plat et éclairé.</p>
-  <div class="row" style="margin-top:12px"><div><label for="scCode">Ou tape le code-barres</label><input id="scCode" inputmode="numeric" maxlength="14" autocomplete="off" placeholder="ex. 3017620422003"></div><button data-scgo="1">Chercher</button></div>`;startCamera();return}
+  <div class="row" style="margin-top:12px"><div><label for="scCode">Ou tape le code-barres</label><input id="scCode" inputmode="numeric" maxlength="24" autocomplete="off" placeholder="ex. 3017620422003"></div><button data-scgo="1">Chercher</button></div>`;startCamera();return}
  if(fs.step==="loading"){$("fT").textContent="Recherche…";B.innerHTML=`<div class="fd" style="padding:40px 0"><h3>Recherche du produit</h3><p>Sur Open Food Facts…</p></div>`;return}
  if(fs.step==="detail"){const f=fs.food,q=fs.qty;$("fT").textContent="Quantité";
   const g0=portionG(f[1]);
@@ -715,14 +716,55 @@ function renderFood(){const B=$("fBody");$("fBack").hidden=fs.step==="list";$("f
   <div class="fmac" id="qMac">${macHtml(f,q)}</div><div id="qMin">${minHtml(f,q)}</div>${mealChips()}<button style="width:100%" data-add="1">Ajouter au ${esc(fs.meal.toLowerCase())}</button>`;return}
  $("fT").textContent="Saisie manuelle";
  B.innerHTML=`<form id="fMan"><label for="fmN">Aliment ou plat</label><input id="fmN" maxlength="50" required value="${esc(fs.q)}"><div class="row trio" style="margin-top:10px"><div><label for="fmK">Calories</label><input id="fmK" type="number" min="0" max="5000" required inputmode="numeric"></div><div><label for="fmC">Glucides (g)</label><input id="fmC" type="number" min="0" step="0.1" inputmode="decimal"></div></div><div class="row trio" style="margin:10px 0 14px"><div><label for="fmP">Protéines (g)</label><input id="fmP" type="number" min="0" step="0.1" inputmode="decimal"></div><div><label for="fmL">Lipides (g)</label><input id="fmL" type="number" min="0" step="0.1" inputmode="decimal"></div></div><div class="row trio" style="margin:-4px 0 14px"><div><label for="fmNa">Sodium (mg)</label><input id="fmNa" type="number" min="0" step="1" inputmode="numeric" placeholder="facultatif"></div><div><label for="fmKp">Potassium (mg)</label><input id="fmKp" type="number" min="0" step="1" inputmode="numeric" placeholder="facultatif"></div></div><p class="note" style="margin:-6px 0 14px">Sur l'étiquette, le sel est souvent indiqué : sodium (mg) = sel (g) × 400.</p>${mealChips()}<button style="width:100%" type="submit">Ajouter</button></form>`}
-function listFood(){const q=nrm(fs.q),L=FOODS.filter(f=>!q||nrm(f[0]).includes(q)),my=(S.myFoods||[]).map((x,i)=>({x,i})).filter(o=>!q||nrm(o.x.f[0]).includes(q));
- $("fL").innerHTML=(my.length?`<li class="lhead">Mes produits scannés</li>`+my.map(o=>`<li><button data-my="${o.i}"><span style="flex:1">${esc(o.x.f[0])}<small>${esc(o.x.f[1])}</small></span><b style="white-space:nowrap">${esc(o.x.f[2])} kcal</b></button></li>`).join("")+(L.length?`<li class="lhead">Tous les aliments</li>`:""):"")+L.map(f=>`<li><button data-food="${FOODS.indexOf(f)}"><span style="flex:1">${esc(f[0])}<small>${esc(f[1])}</small></span><b style="white-space:nowrap">${f[2]} kcal</b></button></li>`).join("")||(my.length?"":`<li class="empty">Pas trouvé. Scanne le code-barres ou utilise la saisie manuelle.</li>`)}
+/* base d'aliments CIQUAL (Anses) + recherche */
+let CQ=null,CQG=[],CQN=[],CQI=null,CQX={},cqLoading=null;let FN=null;
+function loadCiqual(){if(CQ)return Promise.resolve(CQ);if(cqLoading)return cqLoading;
+ cqLoading=fetch("ciqual.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{CQ=d.f;CQG=d.g;CQN=CQ.map(o=>nrm(o[1]));CQI=new Map(CQ.map((o,i)=>[o[0],i]));CQX=d.x||{};return CQ}).catch(e=>{cqLoading=null;throw e});return cqLoading}
+const cqFood=o=>[o[1],"100 g",o[2],o[3]||0,o[4]||0,o[5]||0,o[6],o[7],{src:"Anses, table Ciqual 2025",est:o[9]?"Sodium ou potassium estimé (table CALNUT ou famille d'aliments)":""}];
+function scoreName(n,toks,full){let sc=0;for(const t of toks){const t2=t.length>3&&t.endsWith("s")?t.slice(0,-1):t;const i=n.indexOf(t2);if(i<0)return -1;sc+=(i===0?30:n[i-1]===" "?15:0)}
+ if(n===full)sc+=200;else if(n.startsWith(full))sc+=80;sc-=n.length*.4;return sc}
+let offT=null,offAC=null;const offCache=new Map();
+function listFood(){const L=$("fL");if(!L)return;if(!FN)FN=FOODS.map(f=>nrm(f[0]));const full=nrm(fs.q),toks=full?full.split(" "):[];
+ const my=(S.myFoods||[]).map((x,i)=>({x,i,s:toks.length?scoreName(nrm(x.f[0]),toks,full):0})).filter(o=>o.s>=0).sort((a,b)=>b.s-a.s);
+ let cur=FOODS.map((f,i)=>({i,s:toks.length?scoreName(FN[i],toks,full):0})).filter(o=>o.s>=0);if(toks.length)cur.sort((a,b)=>b.s-a.s);
+ let cq=[];if(toks.length&&CQ){for(let i=0;i<CQ.length;i++){const sc=scoreName(CQN[i],toks,full);if(sc>=0)cq.push({i,s:sc})}cq.sort((a,b)=>b.s-a.s)}
+ const MAXC=toks.length?8:FOODS.length,MAXQ=40,cqShown=cq.slice(0,MAXQ);
+ const row=(attr,name,sub,kc)=>`<li><button ${attr}><span style="flex:1">${esc(name)}<small>${esc(sub)}</small></span><b style="white-space:nowrap">${esc(kc)} kcal</b></button></li>`;
+ let h="";
+ if(my.length)h+=`<li class="lhead">Mes produits scannés</li>`+my.slice(0,toks.length?8:60).map(o=>row(`data-my="${o.i}"`,o.x.f[0],o.x.f[1],o.x.f[2])).join("");
+ if(cur.length)h+=`<li class="lhead">${toks.length?"Aliments courants":"Aliments courants (portions)"}</li>`+cur.slice(0,MAXC).map(o=>row(`data-food="${o.i}"`,FOODS[o.i][0],FOODS[o.i][1],FOODS[o.i][2])).join("");
+ if(toks.length){
+  if(!CQ)h+=`<li class="empty">Chargement de la base d'aliments…</li>`;
+  else if(cqShown.length)h+=`<li class="lhead">Base Ciqual · pour 100 g${cq.length>MAXQ?` · ${cq.length} résultats, affine ta recherche`:""}</li>`+cqShown.map(o=>row(`data-cq="${o.i}"`,CQ[o.i][1],CQG[CQ[o.i][8]]||"",CQ[o.i][2])).join("");
+  if(full.length>=3)h+=`<li class="lhead">Produits de marque · Open Food Facts</li><li id="offRes" class="empty">Recherche en ligne…</li>`;
+ }
+ if(!h)h=`<li class="empty">Tape le nom d'un aliment.</li>`;
+ else if(toks.length&&!my.length&&!cur.length&&CQ&&!cq.length&&full.length<3)h+=`<li class="empty">Pas trouvé. Essaie un autre mot, scanne le code-barres ou saisis l'aliment à la main.</li>`;
+ L.innerHTML=h;
+ if(toks.length&&!CQ)loadCiqual().then(()=>{if(fs&&fs.step==="list")listFood()}).catch(()=>{const e=L.querySelector(".empty");if(e&&/Chargement/.test(e.textContent))e.textContent="Base d'aliments indisponible hors connexion pour le moment."});
+ clearTimeout(offT);if(offAC){offAC.abort();offAC=null}
+ if(toks.length&&full.length>=3)offT=setTimeout(()=>offSearch(full),450)}
+function renderOff(hits){const el=$("offRes");if(!el)return;
+ if(hits==="err"){el.outerHTML=`<li id="offRes" class="empty">Recherche en ligne indisponible (pas de connexion ?). Le scan et la base Ciqual restent utilisables.</li>`;return}
+ if(!hits.length){el.outerHTML=`<li id="offRes" class="empty">Aucun produit de marque trouvé.</li>`;return}
+ el.outerHTML=hits.map(h=>`<li><button data-off="${esc(h.code)}"><span style="flex:1">${esc(h.name)}<small>${esc(h.sub)}</small></span><b style="white-space:nowrap">${esc(h.kc)} kcal</b></button></li>`).join("")}
+async function offSearch(q){if(offCache.has(q))return renderOff(offCache.get(q));
+ const ac=new AbortController();offAC=ac;const to=setTimeout(()=>ac.abort(),10000);
+ try{const u="https://search.openfoodfacts.org/search?q="+encodeURIComponent(q)+"&page_size=25&langs=fr&sort_by=-unique_scans_n&fields=code,product_name_fr,product_name,brands,quantity,nutriments";
+  let r=await fetch(u,{signal:ac.signal});if(!r.ok&&r.status>=429){await new Promise(x=>setTimeout(x,800));r=await fetch(u,{signal:ac.signal})}
+  if(!r.ok)throw 0;const d=await r.json();const num=x=>{x=parseFloat(x);return isFinite(x)?x:null};
+  const hits=(d.hits||[]).map(h=>{const n=h.nutriments||{},kc=num(n["energy-kcal_100g"]);const nm=String(h.product_name_fr||h.product_name||"").trim();const br=Array.isArray(h.brands)?h.brands[0]:String(h.brands||"").split(",")[0];
+   return {code:String(h.code||"").replace(/\D/g,""),name:nm,sub:[String(br||"").replace(/^xx:/,"").trim(),String(h.quantity||"").trim(),"pour 100 g"].filter(Boolean).join(" · "),kc:kc==null?null:Math.round(kc)}}).filter(h=>h.name&&h.code.length>=8&&h.kc!=null&&h.kc<=950).slice(0,15);
+  offCache.set(q,hits);if(offAC===ac&&fs&&nrm(fs.q)===q)renderOff(hits)}
+ catch(e){if(offAC===ac&&fs&&nrm(fs.q)===q)renderOff("err")}finally{clearTimeout(to);if(offAC===ac)offAC=null}}
 const pushMeal=o=>{const k=nDay;(S.meals[k]=S.meals[k]||[]).push({id:Date.now(),mo:fs.meal,...o});save();render();closeFood();toast(o.n+" ajouté")};
 $("fsheet").addEventListener("input",e=>{if(e.target.id==="fQ"){fs.q=e.target.value;listFood()}
  if(e.target.id==="qIn"&&fs&&fs.food){const v=parseFloat(String(e.target.value).replace(/\s/g,"").replace(",","."));if(v>0){const g0=portionG(fs.food[1]);setQty(g0?v/g0:v,true)}}});
 $("fsheet").addEventListener("click",e=>{if(e.target.id==="fsheet")return closeFood();const t=e.target.closest("button");if(!t||!fs)return;const d=t.dataset;
  if(d.my){const m=(S.myFoods||[])[+d.my];if(m){fs.food=m.f;fs.qty=1;fs.step="detail";renderFood()}}
  else if(d.food){fs.food=FOODS[d.food];fs.qty=1;fs.step="detail";renderFood()}
+ else if(d.cq!=null&&CQ){const o=CQ[+d.cq];if(o){fs.food=cqFood(o);fs.qty=1;fs.step="detail";renderFood()}}
+ else if(d.off){lookupCode(d.off)}
  else if(d.scgo){lookupCode($("scCode").value)}
  else if(d.step){fs.step=d.step;if(d.step==="manual")fs.pref=null;renderFood();if(d.step==="manual")$("fmN").focus()}
  else if(d.q){const g0=portionG(fs.food[1]),cur=g0?fs.qty*g0:fs.qty,nx=Math.round((cur+ +d.q)*10)/10;if(nx<=0)return;setQty(g0?nx/g0:nx)}
@@ -751,22 +793,37 @@ async function startCamera(){scanBusy=false;const v=$("scVid"),msg=$("scMsg");if
   }catch(e){}busy=false},250)}
  catch(e){if(msg)msg.textContent=e&&e.name==="NotAllowedError"?"Accès à la caméra refusé. Autorise-le dans les réglages de l'iPhone, ou tape le code-barres ci-dessous.":"Impossible d'ouvrir la caméra : tape le code-barres ci-dessous."}}
 function stopCamera(){clearInterval(scanT);scanT=null;try{zxR&&zxR.reset&&zxR.reset()}catch(e){}zxR=null;if(scanStream){try{scanStream.getTracks().forEach(t=>t.stop())}catch(e){}scanStream=null}const v=$("scVid");if(v)v.srcObject=null}
-async function lookupCode(raw){const code=String(raw||"").replace(/\D/g,"");if(code.length<8){toast("Code-barres incomplet : 8 à 14 chiffres");return}
- stopCamera();const mine=(S.myFoods||[]).find(x=>x.code===code);if(mine){fs.food=mine.f;fs.qty=1;fs.step="detail";renderFood();return}
- fs.step="loading";renderFood();
- try{const r=await fetch("https://world.openfoodfacts.org/api/v2/product/"+code+".json?fields=product_name,product_name_fr,brands,serving_size,serving_quantity,nutriments");const d=await r.json();
-  if(!fs||fs.step!=="loading")return;
-  if(d.status!==1||!d.product){fs.pref={code};fs.q="";fs.step="manual";renderFood();toast("Produit inconnu : entre les valeurs de l'étiquette");return}
-  const p=d.product,n=p.nutriments||{},num=x=>{x=parseFloat(x);return isFinite(x)?x:null};
-  let k=num(n["energy-kcal_100g"]);if(k==null&&num(n.energy_100g)!=null)k=num(n.energy_100g)/4.184;
-  const name=String(p.product_name_fr||p.product_name||"Produit "+code).trim(),br=String(p.brands||"").split(",")[0].trim(),full=((br&&!name.toLowerCase().includes(br.toLowerCase())?br+" ":"")+name).slice(0,60);
-  if(k==null||k>950){fs.pref={code};fs.q=full;fs.step="manual";renderFood();toast("Valeurs manquantes : complète avec l'étiquette");return}
-  const c=num(n.carbohydrates_100g)||0,pr=num(n.proteins_100g)||0,l=num(n.fat_100g)||0,sq=num(p.serving_quantity),ok=sq&&sq>0&&sq<=2000,g=ok?sq:100,R=x=>Math.round(x*10)/10;
-  let na=num(n.sodium_100g);if(na==null&&num(n.salt_100g)!=null)na=num(n.salt_100g)/2.5;const kp=num(n.potassium_100g);
-  const f=[full,ok?String(p.serving_size||sq+" g").slice(0,30):"100 g",Math.round(k*g/100),R(c*g/100),R(pr*g/100),R(l*g/100),na!=null?Math.round(na*1000*g/100):null,kp!=null?Math.round(kp*1000*g/100):null];
-  S.myFoods=(S.myFoods||[]).filter(x=>x.code!==code);S.myFoods.unshift({code,f});S.myFoods=S.myFoods.slice(0,60);save();
-  fs.food=f;fs.qty=1;fs.step="detail";renderFood()}
- catch(e){if(fs&&fs.step==="loading"){fs.step="scan";renderFood();toast("Pas de connexion : réessaie, ou tape le code")}}}
+async function lookupCode(raw){let code=String(raw||"").replace(/\D/g,"");if(code.length<8||code.length>14){toast("Code-barres invalide : 8 à 14 chiffres");return}
+ if(code.length===12)code="0"+code;
+ stopCamera();const mine=(S.myFoods||[]).find(x=>x.code===code||x.code===code.replace(/^0+/,""));if(mine){fs.food=mine.f;fs.qty=1;fs.step="detail";renderFood();return}
+ if(navigator.onLine===false){toast("Pas de connexion : impossible de chercher ce produit");if(fs){fs.step="scan";renderFood()}return}
+ fs.step="loading";fs.code=code;renderFood();const ac=new AbortController(),to=setTimeout(()=>ac.abort(),15000);
+ let d=null,status="ok";
+ for(let att=0;att<3;att++){status="ok";d=null;
+  try{const r=await fetch("https://world.openfoodfacts.org/api/v2/product/"+code+".json?fields=product_name,product_name_fr,brands,serving_size,serving_quantity,nutriments,categories_properties",{signal:ac.signal});
+   if(r.status===404){d={status:0}}else if(!r.ok){status="server"}else{try{d=await r.json()}catch(x){status="server"}}}
+  catch(e){status=e&&e.name==="AbortError"?"timeout":"network"}
+  if(status!=="server"||!fs||fs.step!=="loading"||fs.code!==code)break;
+  await new Promise(res=>setTimeout(res,700*(att+1)))}
+ clearTimeout(to);
+ if(!fs||fs.step!=="loading"||fs.code!==code)return;
+ if(status!=="ok"){fs.step="scan";renderFood();toast(status==="timeout"?"Open Food Facts ne répond pas : réessaie dans un instant":status==="server"?"Open Food Facts est indisponible : réessaie plus tard":"Pas de connexion : réessaie, ou saisis l'aliment à la main");return}
+ if(!d||d.status!==1||!d.product){fs.pref={code};fs.q="";fs.step="manual";renderFood();toast("Produit inconnu : entre les valeurs de l'étiquette");return}
+ const p=d.product,n=p.nutriments||{},num=x=>{x=parseFloat(x);return isFinite(x)&&x>=0?x:null};
+ let k=num(n["energy-kcal_100g"]);if(k==null&&num(n["energy-kj_100g"])!=null)k=num(n["energy-kj_100g"])/4.184;if(k==null&&num(n.energy_100g)!=null)k=num(n.energy_100g)/4.184;
+ const name=String(p.product_name_fr||p.product_name||"").trim()||"Produit "+code,br=String(Array.isArray(p.brands)?p.brands[0]:p.brands||"").split(",")[0].replace(/^xx:/,"").trim(),full=((br&&!nrm(name).includes(nrm(br))?br+" ":"")+name).slice(0,60);
+ if(k==null||k>950){fs.pref={code};fs.q=full;fs.step="manual";renderFood();toast("Valeurs manquantes : complète avec l'étiquette");return}
+ const c=num(n.carbohydrates_100g)||0,pr=num(n.proteins_100g)||0,l=num(n.fat_100g)||0,sq=num(p.serving_quantity),ok=sq&&sq>0&&sq<=2000,g=ok?sq:100,R=x=>Math.round(x*10)/10;
+ let na=num(n.sodium_100g);if(na!=null)na*=1000;else if(num(n.salt_100g)!=null)na=num(n.salt_100g)*400;
+ let kp=num(n.potassium_100g);if(kp!=null)kp*=1000;
+ let est="";const cc=p.categories_properties&&parseInt(p.categories_properties["ciqual_food_code:en"]);
+ if((kp==null||na==null)&&cc){try{await loadCiqual();const i=CQI.get(cc),x=CQX[String(cc)],ref=i!=null?{nm:CQ[i][1],na:CQ[i][6],k:CQ[i][7]}:x?{nm:x[0],na:x[1],k:x[2]}:null;if(ref){if(kp==null&&ref.k!=null){kp=ref.k;est="Potassium estimé d'après l'aliment moyen Ciqual : "+ref.nm}if(na==null&&ref.na!=null){na=ref.na;est=(est?est+" ; ":"")+"sodium estimé d'après Ciqual"}}}catch(e){}}
+ if(!fs||fs.step!=="loading"||fs.code!==code)return;
+ const sv=ok?String(p.serving_size||"").trim():"",portion=ok?(sv&&/\d/.test(sv)&&portionG(sv)?sv:Math.round(sq)+" g").slice(0,30):"100 g";
+ const f=[full,portion,Math.round(k*g/100),R(c*g/100),R(pr*g/100),R(l*g/100),na!=null?Math.round(na*g/100):null,kp!=null?Math.round(kp*g/100):null,{src:"Open Food Facts",est}];
+ S.myFoods=(S.myFoods||[]).filter(x=>x.code!==code);S.myFoods.unshift({code,f});S.myFoods=S.myFoods.slice(0,60);save();
+ fs.food=f;fs.qty=1;fs.step="detail";renderFood()}
+document.addEventListener("visibilitychange",()=>{if(document.hidden)stopCamera();else if(fs&&fs.step==="scan"&&!$("fsheet").hidden)startCamera()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("fsheet").hidden)closeFood()});
 /* planning */
 const DAYS=[1,2,3,4,5,6,0],DN=["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"];
@@ -827,7 +884,7 @@ function drawChart(s){const {kind,data,o}=s._c,W=s.clientWidth,H=s.clientHeight;
 $("per").onclick=e=>{const b=e.target.closest("[data-p]");if(!b)return;per=+b.dataset.p;renderProgress()};
 $("exPick").onchange=renderProgress;
 const dayKeys=N=>[...Array(N)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-(N-1)+i);return key(d)});
-const shortD=k=>{const [y,m,d]=k.split("-");return d+"/"+m};
+const shortD=k=>{if(typeof k!=="string")return "";const [y,m,d]=k.split("-");return d+"/"+m};
 function buckets(fn,agg){/* daily for 7/30 days, weekly for 90 */const ks=dayKeys(per);if(per<=30)return ks.map(k=>({k,x:per===7?fmtD(k).split(" ")[0]:shortD(k),v:fn([k]),days:[k]}));
  const out=[];for(let i=0;i<ks.length;i+=7){const ds=ks.slice(i,i+7);out.push({k:ds[0],x:shortD(ds[0]),v:fn(ds),days:ds})}return out}
 function renderProgress(){
@@ -883,7 +940,7 @@ const GC={Pecs:"var(--hot)",Dos:"var(--wa)",Jambes:"var(--st)","Épaules":"var(-
 const icoEx=g=>`<span class="xico" style="color:${GC[g]||"var(--mute)"}">${g==="Cardio"?HEART:DUMB}</span>`;
 const RESTS=[0,30,45,60,75,90,120,150,180,240,300],fR=s=>Math.floor(s/60)+":"+pad(s%60);
 const fdur=m=>m>=60?Math.floor(m/60)+" h "+pad(m%60):m+" min";
-const nrm=t=>t.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().trim();
+const nrm=t=>String(t||"").toLowerCase().replace(/œ/g,"oe").replace(/æ/g,"ae").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[’'`´]/g," ").replace(/[^a-z0-9%]+/g," ").replace(/\s+/g," ").trim();
 const mk=(n,s,r,rest)=>({n,g:gOf(n),sets:Array.from({length:s},()=>({kg:null,r,rest}))});
 const TPL=[{name:"Push",d:"pecs, épaules, triceps",ex:[mk("Développé couché à la barre",4,8,120),mk("Développé incliné haltères",3,10,90),mk("Développé militaire",3,10,90),mk("Élévations latérales",3,15,60),mk("Dips",3,10,90),mk("Extension triceps à la poulie",3,12,60)]},
 {name:"Pull",d:"dos, biceps",ex:[mk("Tractions",4,8,120),mk("Rowing barre",4,10,90),mk("Tirage horizontal à la poulie",3,12,90),mk("Face pull",3,15,60),mk("Curl biceps à la barre",3,10,60),mk("Curl marteau",3,12,60)]},
